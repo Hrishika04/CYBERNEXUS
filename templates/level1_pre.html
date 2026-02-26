@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Level 1: Pre-Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a2a 0%, #1a1a4a 50%, #0a0a2a 100%);
+            color: #e0e0ff;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .cyber-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(0, 150, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 150, 255, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+            animation: gridMove 15s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(20px, 20px); }
+        }
+
+        .floating-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .shape {
+            position: absolute;
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            animation: float 8s infinite ease-in-out;
+        }
+
+        .shape:nth-child(1) { width: 80px; height: 80px; top: 10%; left: 10%; border-radius: 50%; animation-delay: 0s; }
+        .shape:nth-child(2) { width: 60px; height: 60px; top: 70%; left: 80%; border-radius: 10px; animation-delay: 2s; }
+        .shape:nth-child(3) { width: 100px; height: 100px; top: 30%; left: 85%; border-radius: 50%; animation-delay: 4s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(20, 25, 45, 0.9);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            color: #00ffff;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            text-shadow: 0 0 15px rgba(0, 255, 255, 0.7);
+        }
+
+        .score-display {
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 255, 255, 0.1);
+            border-radius: 10px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .score-display .score-value {
+            color: #00ff88;
+            font-weight: bold;
+            font-size: 2rem;
+        }
+
+        .performance-message {
+            text-align: center;
+            font-size: 1.2rem;
+            margin: 15px 0;
+            padding: 10px;
+            color: #b3e5fc;
+        }
+
+        .quiz-form {
+            margin: 30px 0;
+        }
+
+        .question {
+            background: rgba(30, 35, 60, 0.7);
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            border-left: 4px solid #00ffff;
+        }
+
+        .question p {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: #b3e5fc;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: rgba(40, 45, 70, 0.5);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .option:hover {
+            background: rgba(0, 255, 255, 0.1);
+            border-color: rgba(0, 255, 255, 0.3);
+            transform: translateX(5px);
+        }
+
+        .option input {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+
+        .btn {
+            display: inline-block;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            color: #000;
+            padding: 15px 40px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.4);
+            border: none;
+            cursor: pointer;
+            margin: 10px;
+            text-align: center;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 0, 255, 0.5);
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+        }
+
+        .btn-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .progress-info {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 10px;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .progress-info p {
+            color: #00ff88;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 20px; margin: 10px; }
+            h1 { font-size: 2rem; }
+            .question { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cyber-bg"></div>
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+
+    <div class="container">
+        <h1>Level 1: Pre-Assessment Quiz</h1>
+        
+        <!-- FIXED: Proper Flask route -->
+        <div class="btn-container">
+            <a href="{{ url_for('level1_game') }}" class="btn">Start Level 1 Puzzle Game</a>
+        </div>
+
+        <p style="text-align: center; font-size: 1.2rem; margin-bottom: 30px; color: #b3e5fc;">
+            Test your basic cybersecurity knowledge before starting the game!
+        </p>
+
+        <form id="quizForm" class="quiz-form">
+            <div class="question">
+                <p>1. What is malware?</p>
+                <div class="options">
+                    <label class="option"><input type="radio" name="pre_q1" value="a" required> A type of hardware</label>
+                    <label class="option"><input type="radio" name="pre_q1" value="b" required> Malicious software</label>
+                    <label class="option"><input type="radio" name="pre_q1" value="c" required> A secure protocol</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <p>2. What does a firewall do?</p>
+                <div class="options">
+                    <label class="option"><input type="radio" name="pre_q2" value="a" required> Blocks unauthorized access</label>
+                    <label class="option"><input type="radio" name="pre_q2" value="b" required> Encrypts data</label>
+                    <label class="option"><input type="radio" name="pre_q2" value="c" required> Sends phishing emails</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <p>3. Why is a strong password important?</p>
+                <div class="options">
+                    <label class="option"><input type="radio" name="pre_q3" value="a" required> It looks cool</label>
+                    <label class="option"><input type="radio" name="pre_q3" value="b" required> It prevents hacking</label>
+                    <label class="option"><input type="radio" name="pre_q3" value="c" required> It secures access</label>
+                </div>
+            </div>
+
+            <div id="scoreDisplay" class="score-display" style="display: none;">
+                <div class="score-value" id="scoreValue">0</div>
+                <p>Pre-Quiz Score Saved!</p>
+            </div>
+
+            <div class="btn-container">
+                <button type="submit" class="btn" id="submitBtn">Submit Pre-Quiz</button>
+            </div>
+
+            <!-- FIXED: Proper Flask route (no bare "level1") -->
+            <div class="btn-container">
+                <a href="{{ url_for('level1_game') }}" class="btn">Game</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const options = document.querySelectorAll('.option');
+            options.forEach(option => {
+                option.addEventListener('click', function() {
+                    const radio = this.querySelector('input[type="radio"]');
+                    if (radio) {
+                        radio.checked = true;
+                        options.forEach(opt => opt.classList.remove('selected'));
+                        this.classList.add('selected');
+                    }
+                });
+            });
+
+            const form = document.getElementById('quizForm');
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const submitBtn = document.getElementById('submitBtn');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Submitting...';
+                
+                // Collect form data
+                const formData = new FormData(form);
+                const answers = {};
+                for (let [key, value] of formData.entries()) {
+                    answers[key] = value;
+                }
+                
+                try {
+                    const response = await fetch('/save_quiz_score', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            level: 1,
+                            quiz_type: 'pre',
+                            answers: answers
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        document.getElementById('scoreValue').textContent = result.quiz_score;
+                        document.getElementById('scoreDisplay').style.display = 'block';
+                        submitBtn.textContent = 'Score Saved!';
+                        submitBtn.style.background = 'linear-gradient(45deg, #00ff88, #00cc88)';
+                    } else {
+                        alert('Error saving score: ' + (result.error || 'Unknown error'));
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Submit Pre-Quiz';
+                    }
+                } catch (error) {
+                    alert('Error submitting quiz: ' + error.message);
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Submit Pre-Quiz';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

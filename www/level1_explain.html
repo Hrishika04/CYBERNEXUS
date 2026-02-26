@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Level 1: Basic Cybersecurity</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0a0a2a 0%, #1a1a4a 50%, #0a0a2a 100%);
+            color: #e0e0ff; min-height: 100vh; overflow-x: hidden; position: relative;
+        }
+        .cyber-grid {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(0, 150, 255, 0.1) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(0, 150, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px; z-index: -1; animation: gridMove 20s linear infinite;
+        }
+        @keyframes gridMove { 0% { transform: translate(0, 0); } 100% { transform: translate(50px, 50px); } }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; }
+        .particle {
+            position: absolute; width: 4px; height: 4px; background: #00ffff; border-radius: 50%;
+            box-shadow: 0 0 10px #00ffff; animation: float 6s infinite ease-in-out;
+        }
+        @keyframes float { 0%, 100% { transform: translateY(0) scale(1); opacity: 0.3; } 50% { transform: translateY(-20px) scale(1.2); opacity: 0.8; } }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 40px 20px; position: relative; z-index: 1; }
+        h1 {
+            text-align: center; font-size: 3rem; margin-bottom: 30px; color: #00ffff;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.7); background: linear-gradient(90deg, #00ffff, #ff00ff);
+             -webkit-text-fill-color: transparent;
+            animation: titleGlow 3s ease-in-out infinite alternate;
+        }
+        @keyframes titleGlow { 0% { text-shadow: 0 0 20px rgba(0, 255, 255, 0.7); } 100% { text-shadow: 0 0 30px rgba(255, 0, 255, 0.7), 0 0 40px rgba(0, 255, 255, 0.5); } }
+
+        .intro-text {
+            font-size: 1.3rem; text-align: center; margin-bottom: 40px; line-height: 1.6; color: #b3e5fc;
+            background: rgba(0, 0, 0, 0.5); padding: 20px; border-radius: 15px; border-left: 4px solid #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.2);
+        }
+
+        .concepts-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 20px; margin-bottom: 40px;
+        }
+        .concept-card {
+            background: rgba(20, 25, 45, 0.8); border-radius: 12px; padding: 25px; border: 1px solid rgba(0, 255, 255, 0.3);
+            transition: all 0.3s ease; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3); position: relative; overflow: hidden;
+        }
+        .concept-card.active {
+            border-color: #00ffff; box-shadow: 0 0 25px rgba(0, 255, 255, 0.5); background: rgba(30, 35, 60, 0.9);
+        }
+        .concept-card::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.1), transparent); transition: left 0.5s;
+        }
+        .concept-card:hover::before { left: 100%; }
+        .concept-card:hover { transform: translateY(-5px); border-color: #00ffff; box-shadow: 0 10px 25px rgba(0, 255, 255, 0.3); }
+        .concept-card h3 { color: #00ffff; margin-bottom: 15px; font-size: 1.4rem; border-bottom: 2px solid rgba(0, 255, 255, 0.3); padding-bottom: 8px; }
+        .concept-card p { color: #e0e0ff; line-height: 1.6; font-size: 1.1rem; }
+
+        .controls { text-align: center; margin-top: 30px; }
+        .btn {
+            display: inline-block; background: linear-gradient(45deg, #00ffff, #ff00ff); color: #000; padding: 15px 40px;
+            border-radius: 50px; text-decoration: none; font-weight: bold; font-size: 1.2rem; transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 255, 255, 0.4); border: none; cursor: pointer; margin: 10px;
+        }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(255, 0, 255, 0.5); background: linear-gradient(45deg, #ff00ff, #00ffff); }
+        .btn-skip { background: rgba(255, 107, 107, 0.2); border: 1px solid #ff6b6b; color: #ff6b6b; }
+        .btn-skip:hover { background: rgba(255, 107, 107, 0.3); box-shadow: 0 0 15px rgba(255, 107, 107, 0.5); }
+
+        .voice-indicator { text-align: center; margin: 20px 0; padding: 15px; background: rgba(0, 255, 255, 0.1); border-radius: 10px; border: 1px solid rgba(0, 255, 255, 0.3); }
+        .hriya { display: flex; align-items: center; justify-content: center; gap: 15px; color: #00ffff; font-size: 1.1rem; }
+        .hriya-avatar { width: 50px; height: 50px; background: linear-gradient(45deg, #1a237e, #283593); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; box-shadow: 0 0 15px rgba(0, 255, 255, 0.5); }
+
+        .progress-bar { width: 100%; height: 6px; background: rgba(0, 255, 255, 0.2); border-radius: 3px; margin: 20px 0; overflow: hidden; }
+        .progress { height: 100%; background: linear-gradient(90deg, #00ffff, #ff00ff); width: 0%; transition: width 0.3s ease; border-radius: 3px; }
+
+        @media (max-width: 768px) {
+            .concepts-grid { grid-template-columns: 1fr; }
+            h1 { font-size: 2.2rem; }
+            .intro-text { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cyber-grid"></div>
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <h1>Level 1: Basic Cybersecurity</h1>
+        
+        <div class="intro-text">
+            This level introduces fundamental cybersecurity concepts to help you protect yourself in the digital world. 
+            You'll learn essential terms and practices that form the foundation of online safety.
+        </div>
+
+        <div class="voice-indicator" id="voiceIndicator">
+            
+                    <strong>Hriya:</strong> 
+                    <span id="currentSpeech">Tap or scroll to start audio explanation</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress" id="voiceProgress"></div>
+        </div>
+
+        <div class="concepts-grid">
+            <div class="concept-card" id="concept-0"><h3>Malware</h3><p>Malicious software like viruses, worms, or spyware designed to harm a device, steal data, or disrupt operations.</p></div>
+            <div class="concept-card" id="concept-1"><h3>Phishing</h3><p>Fake emails or messages that trick people into giving away personal information, passwords, or financial details.</p></div>
+            <div class="concept-card" id="concept-2"><h3>Firewall</h3><p>A security system that monitors and controls network traffic, blocking unauthorized access while allowing legitimate communication.</p></div>
+            <div class="concept-card" id="concept-3"><h3>Encryption</h3><p>Converting data into a coded format that can only be read by authorized users with the proper decryption key.</p></div>
+            <div class="concept-card" id="concept-4"><h3>Password Security</h3><p>A secret key to access accounts, which should be strong, unique, and regularly updated to prevent unauthorized access.</p></div>
+            <div class="concept-card" id="concept-5"><h3>Antivirus</h3><p>Software that detects, prevents, and removes harmful programs like viruses, malware, and other threats.</p></div>
+            <div class="concept-card" id="concept-6"><h3>Hacking</h3><p>Unauthorized access to computer systems, networks, or data, often with malicious intent.</p></div>
+            <div class="concept-card" id="concept-7"><h3>Ransomware</h3><p>Malware that encrypts files and demands payment (ransom) to restore access to the victim's data.</p></div>
+            <div class="concept-card" id="concept-8"><h3>Two-Factor Authentication (2FA)</h3><p>Extra security step requiring a password plus a secondary verification method like a code sent to your phone.</p></div>
+            <div class="concept-card" id="concept-9"><h3>Data Breach</h3><p>When sensitive, protected, or confidential information is exposed, stolen, or accessed without authorization.</p></div>
+        </div>
+
+        <div class="controls">
+            <a href="level1_pre" class="btn" id="continueBtn" style="display: none;"> Pre-Quiz</a>
+            <button id="skipBtn" class="btn btn-skip" style="display: none;">Skip Narration</button>
+        </div>
+    </div>
+
+    <script>
+        let sound = null;
+        let isPlaying = false;
+        let audioUnlocked = false;
+
+        function initAudio() {
+            if (sound) return;
+            sound = new Howl({
+                src: ['/static/audio/level1ex.mp3'],
+                volume: 0.85,
+                onend: finishNarration,
+                onloaderror: () => alert("Audio file not found! Place in: static/audio/level1_explanation.mp3"),
+                onplayerror: () => console.log("Play blocked until interaction")
+            });
+        }
+
+        function highlightAllConcepts() {
+            document.querySelectorAll('.concept-card').forEach((card, i) => {
+                setTimeout(() => {
+                    card.classList.add('active');
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, i * 1200);
+            });
+        }
+
+        function updateProgress() {
+            const interval = setInterval(() => {
+                if (sound && sound.playing()) {
+                    const progress = (sound.seek() / sound.duration()) * 100;
+                    document.getElementById('voiceProgress').style.width = progress + '%';
+                    if (progress >= 99) clearInterval(interval);
+                }
+            }, 100);
+        }
+
+        function startNarration() {
+            if (isPlaying || !sound) return;
+            isPlaying = true;
+            document.getElementById('currentSpeech').textContent = "Explaining all concepts...";
+            document.getElementById('skipBtn').style.display = 'inline-block';
+            document.getElementById('voiceProgress').style.width = '0%';
+            highlightAllConcepts();
+            updateProgress();
+            sound.play();
+        }
+
+        function skipNarration() {
+            if (sound) sound.stop();
+            finishNarration();
+        }
+
+        function finishNarration() {
+            isPlaying = false;
+            document.getElementById('voiceProgress').style.width = '100%';
+            document.getElementById('currentSpeech').textContent = "Explanation complete!";
+            document.getElementById('skipBtn').style.display = 'none';
+            document.getElementById('continueBtn').style.display = 'inline-block';
+            document.querySelectorAll('.concept-card').forEach(c => c.classList.add('active'));
+        }
+
+        function unlockAndPlay() {
+            if (audioUnlocked) return;
+            audioUnlocked = true;
+            Howler.volume(0.85);
+            initAudio();
+            setTimeout(startNarration, 300);
+        }
+
+        // Unlock on any interaction
+        ['click', 'touchstart', 'keydown', 'scroll'].forEach(evt => {
+            document.addEventListener(evt, unlockAndPlay, { once: true, passive: true });
+        });
+
+        // Initialize
+        window.addEventListener('load', () => {
+            // Create particles
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.top = Math.random() * 100 + 'vh';
+                p.style.animationDelay = Math.random() * 6 + 's';
+                const size = Math.random() * 3 + 2;
+                p.style.width = size + 'px';
+                p.style.height = size + 'px';
+                particlesContainer.appendChild(p);
+            }
+
+            initAudio();
+            document.getElementById('currentSpeech').textContent = "Tap screen or scroll to start audio";
+        });
+
+        document.getElementById('skipBtn').addEventListener('click', skipNarration);
+    </script>
+</body>
+</html>

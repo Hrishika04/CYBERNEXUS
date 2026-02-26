@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Level 2: Pre-Assessment Quiz</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background: linear-gradient(135deg, #0a0a2a 0%, #1a1a4a 100%);
+            color: #e0e0ff; min-height: 100vh; padding: 20px; position: relative; overflow-x: hidden;
+        }
+        .cyber-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1;
+            background: 
+                linear-gradient(rgba(0,150,255,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,150,255,0.05) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+        .floating-dots { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        .dot {
+            position: absolute; width: 3px; height: 3px; background: rgba(0,255,255,0.3);
+            border-radius: 50%; animation: float 6s infinite ease-in-out;
+        }
+        .dot:nth-child(1) { top: 20%; left: 15%; animation-delay: 0s; }
+        .dot:nth-child(2) { top: 60%; left: 80%; animation-delay: 2s; }
+        .dot:nth-child(3) { top: 80%; left: 25%; animation-delay: 4s; }
+        .dot:nth-child(4) { top: 40%; left: 90%; animation-delay: 1s; }
+        .dot:nth-child(5) { top: 10%; left: 70%; animation-delay: 3s; }
+        @keyframes float { 0%,100% { transform: translateY(0); opacity: 0.3; } 50% { transform: translateY(-10px); opacity: 0.6; } }
+
+        .container {
+            max-width: 800px; margin: 40px auto; background: rgba(20,25,45,0.9);
+            padding: 40px; border-radius: 15px; box-shadow: 0 0 25px rgba(0,255,255,0.1);
+            border: 1px solid rgba(0,255,255,0.2);
+        }
+        h1 { text-align: center; color: #00ffff; margin-bottom: 30px; font-size: 2.2rem; text-shadow: 0 0 10px rgba(0,255,255,0.5); }
+        .level-flow { text-align: center; margin: 15px 0; font-size: 0.9rem; color: #b3e5fc; }
+
+        .question {
+            background: rgba(30,35,60,0.7); padding: 20px; margin: 20px 0;
+            border-radius: 10px; border-left: 3px solid #00ffff;
+        }
+        .question p { font-size: 1.1rem; margin-bottom: 15px; color: #b3e5fc; font-weight: 600; }
+        .options { display: flex; flex-direction: column; gap: 8px; }
+        .option {
+            display: flex; align-items: center; padding: 10px 15px;
+            background: rgba(40,45,70,0.5); border-radius: 6px; cursor: pointer; transition: all 0.2s;
+        }
+        .option:hover { background: rgba(0,255,255,0.1); }
+        .option input { margin-right: 10px; }
+
+        .btn {
+            display: inline-block; background: linear-gradient(45deg, #00ffff, #0077ff);
+            color: #000; padding: 12px 30px; border-radius: 25px; text-decoration: none;
+            font-weight: bold; font-size: 1.1rem; transition: all 0.3s; box-shadow: 0 4px 12px rgba(0,255,255,0.3);
+            border: none; cursor: pointer; margin: 5px;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,255,255,0.4); }
+        .btn-container { text-align: center; margin: 30px 0; }
+
+        @media (max-width: 768px) {
+            .container { padding: 25px; margin: 20px; }
+            h1 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cyber-bg"></div>
+    <div class="floating-dots">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div>
+    </div>
+
+    <div class="container">
+        <h1>Level 2: Pre-Assessment Quiz</h1>
+        <div class="level-flow">Level 2 Focus: Password Security & Cryptography</div>
+
+        <form id="quizForm" class="quiz-form">
+            <div class="question">
+                <p>1. Which factor most increases password strength?</p>
+                <div class="options">
+                    <label class="option"><input type="radio" name="pre_q1" value="a" required> A. Using only uppercase letters</label>
+                    <label class="option"><input type="radio" name="pre_q1" value="b" required> B. Increasing password length</label>
+                    <label class="option"><input type="radio" name="pre_q1" value="c" required> C. Replacing all letters with digits</label>
+                    <label class="option"><input type="radio" name="pre_q1" value="d" required> D. Using a common word with punctuation</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <p>2. What is a dictionary attack?</p>
+                <div class="options">
+                    <label class="option"><input type="radio" name="pre_q2" value="a" required> A. Using a map of IP addresses to users</label>
+                    <label class="option"><input type="radio" name="pre_q2" value="b" required> B. Trying common words and guessed phrases to crack a password</label>
+                    <label class="option"><input type="radio" name="pre_q2" value="c" required> C. Encrypting a password with a symmetric key</label>
+                    <label class="option"><input type="radio" name="pre_q2" value="d" required> D. Hiding passwords in system dictionaries</label>
+                </div>
+            </div>
+
+            <div class="question">
+                <p>3. Which property describes a cryptographic hash?</p>
+                <div class="options">
+                    <label class="option"><input type="radio" name="pre_q3" value="a" required> A. It is reversible with the correct key</label>
+                    <label class="option"><input type="radio" name="pre_q3" value="b" required> B. It produces variable-length output depending on input size</label>
+                    <label class="option"><input type="radio" name="pre_q3" value="c" required> C. A tiny input change produces a very different output</label>
+                    <label class="option"><input type="radio" name="pre_q3" value="d" required> D. It slows down server performance by design</label>
+                </div>
+            </div>
+
+            <div id="scoreDisplay" style="text-align: center; margin: 20px 0; padding: 15px; background: rgba(0, 255, 255, 0.1); border-radius: 10px; display: none;">
+                <div style="color: #00ff88; font-weight: bold; font-size: 1.8rem;" id="scoreValue">0</div>
+                <p>Pre-Quiz Score Saved!</p>
+            </div>
+
+            <div class="btn-container">
+                <button type="submit" class="btn" id="submitBtn">Submit Pre-Quiz</button>
+            </div>
+
+            <!-- THIS IS THE ONLY LINE THAT WAS CHANGED -->
+            <div class="btn-container">
+                <a href="{{ url_for('level2_game') }}" class="btn">Start Level 2 Game</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', () => {
+                    const radio = option.querySelector('input[type="radio"]');
+                    if (radio) radio.checked = true;
+                });
+            });
+
+            const form = document.getElementById('quizForm');
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const submitBtn = document.getElementById('submitBtn');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Submitting...';
+                
+                const formData = new FormData(form);
+                const answers = {};
+                for (let [key, value] of formData.entries()) {
+                    answers[key] = value;
+                }
+                
+                try {
+                    const response = await fetch('/save_quiz_score', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({level: 2, quiz_type: 'pre', answers: answers})
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        document.getElementById('scoreValue').textContent = result.quiz_score;
+                        document.getElementById('scoreDisplay').style.display = 'block';
+                        submitBtn.textContent = 'Score Saved!';
+                        submitBtn.style.background = 'linear-gradient(45deg, #00ff88, #00cc88)';
+                    } else {
+                        alert('Error saving score: ' + (result.error || 'Unknown error'));
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Submit Pre-Quiz';
+                    }
+                } catch (error) {
+                    alert('Error submitting quiz: ' + error.message);
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Submit Pre-Quiz';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

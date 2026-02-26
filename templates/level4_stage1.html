@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Level 4: Stage 1 — Packet Analysis</title>
+  <style>
+    body {margin:0;min-height:100vh;background:#0f1629;color:#fff;font-family:'Consolas',monospace;}
+    .packet-grid {
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+      gap:20px;max-width:900px;margin:40px auto;padding:20px;
+    }
+    .packet-box {
+      background:rgba(30,50,80,0.6);border:2px solid #4a6fa5;border-radius:12px;
+      padding:20px;cursor:pointer;transition:all 0.3s;
+      position:relative;
+    }
+    .packet-box:hover {
+      border-color:#7ab8ff;box-shadow:0 0 20px rgba(122,184,255,0.5);transform:scale(1.05);
+    }
+    .packet-box.wrong {
+      animation:shake 0.5s;
+      border-color:#ff3333;background:rgba(139,0,0,0.3);
+    }
+    .packet-box.correct {
+      border-color:#00ff88;background:rgba(0,139,69,0.3);
+      animation:pulse 0.8s;
+    }
+    @keyframes shake {
+      0%,100% {transform:translateX(0);}
+      25% {transform:translateX(-10px);}
+      75% {transform:translateX(10px);}
+    }
+    @keyframes pulse {
+      0%,100% {box-shadow:0 0 0 rgba(0,255,136,0.5);}
+      50% {box-shadow:0 0 30px rgba(0,255,136,0.8);}
+    }
+    .packet-id {color:#7ab8ff;font-size:1.1em;margin-bottom:10px;}
+    .packet-data {font-size:0.9em;color:#b8d4ff;word-break:break-all;}
+    .voice-box {
+      max-width:600px;margin:20px auto;padding:25px;
+      background:rgba(20,40,60,0.85);border-radius:12px;
+      border:2px solid #60d4ff;text-align:center;
+    }
+    #feedback {margin:20px 0;font-size:1.1em;text-align:center;}
+    #nextBtn {display:none;}
+    button {
+      display:block;margin:30px auto;font-size:1.1em;padding:12px 40px;
+      background:linear-gradient(90deg,#4a9eff,#00d4ff);border:0;border-radius:12px;
+      color:#fff;cursor:pointer;
+    }
+    .evidence-found {
+      background:rgba(255,200,0,0.2);border:2px solid #ffc800;
+      border-radius:12px;padding:20px;margin:20px auto;max-width:600px;
+    }
+    .evidence-found h3 {color:#ffc800;margin-top:0;}
+  </style>
+</head>
+<body>
+  <h1 style="text-align:center;color:#60d4ff;margin-top:30px;">🔍 Stage 1: Review Packet Captures</h1>
+  <div class="voice-box">
+    <b>hriya:</b> <span id="hriyaText">Click on the packet that reveals the plain text credentials.</span>
+  </div>
+  <div class="packet-grid">
+    <div class="packet-box" onclick="selectPacket(this,'normal')">
+      <div class="packet-id">📦 Packet #1</div>
+      <div class="packet-data">Protocol: HTTPS<br>Data: Encrypted...</div>
+    </div>
+    <div class="packet-box" onclick="selectPacket(this,'normal')">
+      <div class="packet-id">📦 Packet #2</div>
+      <div class="packet-data">Protocol: HTTPS<br>Data: Encrypted...</div>
+    </div>
+    <div class="packet-box" onclick="selectPacket(this,'vulnerable')">
+      <div class="packet-id">📦 Packet #3</div>
+      <div class="packet-data">Protocol: HTTP<br>Data: username=alex&password=1234</div>
+    </div>
+    <div class="packet-box" onclick="selectPacket(this,'normal')">
+      <div class="packet-id">📦 Packet #4</div>
+      <div class="packet-data">Protocol: HTTPS<br>Data: Encrypted...</div>
+    </div>
+    <div class="packet-box" onclick="selectPacket(this,'normal')">
+      <div class="packet-id">📦 Packet #5</div>
+      <div class="packet-data">Protocol: HTTPS<br>Data: Encrypted...</div>
+    </div>
+  </div>
+  <div id="feedback"></div>
+  <div id="evidenceBox" style="display:none;">
+    <div class="evidence-found">
+      <h3>⚠️ Evidence Found!</h3>
+      <p><strong>The password was sent in plain text using HTTP.</strong></p>
+      <p style="font-size:0.95em;color:#b8d4ff;">Learning: Unencrypted HTTP exposes sensitive information to sniffers.</p>
+    </div>
+  </div>
+  <button id="nextBtn" onclick="next()">Continue to Stage 2</button>
+  
+  <script>
+    function speakLine(line) {
+      let u = new SpeechSynthesisUtterance(line);
+      u.pitch = 1.1; u.rate = 1.1;
+      window.speechSynthesis.speak(u);
+    }
+    let answered = false;
+    function selectPacket(packet, type) {
+      if(answered) return;
+      answered = true;
+      const feedback = document.getElementById('feedback');
+      
+      if(type === 'vulnerable') {
+        packet.classList.add('correct');
+        feedback.innerHTML = '<span style="color:#00ff88;"> Correct! Vulnerable packet identified.</span>';
+        document.getElementById('evidenceBox').style.display = 'block';
+        document.getElementById('nextBtn').style.display = 'block';
+        speakLine("Excellent! You found the breach. Unencrypted HTTP exposes sensitive information to sniffers.");
+      } else {
+        packet.classList.add('wrong');
+        feedback.innerHTML = '<span style="color:#ff3333;"> Normal encrypted packet. Keep digging.</span>';
+        speakLine("Normal encrypted packet. Keep digging.");
+        setTimeout(() => {
+          packet.classList.remove('wrong');
+          answered = false;
+          feedback.innerHTML = '';
+        }, 1500);
+      }
+    }
+    function next() {
+      window.location.href = 'level4_stage2';
+    }
+  </script>
+</body>
+</html>
+

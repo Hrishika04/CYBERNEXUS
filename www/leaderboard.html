@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+    <title >Cyberpunk Nexus</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #4a9eff;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 10px;
+            color: #4a9eff;
+            text-shadow: 0 0 10px rgba(74, 158, 255, 0.5);
+        }
+        
+        .subtitle {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #cccccc;
+        }
+        
+        .emoji-button {
+            font-size: 2.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .emoji-button:hover {
+            transform: scale(1.2);
+        }
+        
+        .page {
+            display: none;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .user-info {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .user-name {
+            font-size: 1.5rem;
+            color: #4a9eff;
+            margin-bottom: 10px;
+        }
+        
+        .levels {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .level-card {
+            background: linear-gradient(135deg, #2c3e50, #4a9eff);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .level-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .level-title {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        
+        .level-score {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #fdbb2d;
+        }
+        
+        .leaderboard {
+            margin-top: 20px;
+        }
+        
+        .leaderboard-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #fdbb2d;
+            font-size: 1.8rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        th {
+            background-color: rgba(74, 158, 255, 0.3);
+            color: #4a9eff;
+        }
+        
+        tr:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+        
+        .rank {
+            width: 60px;
+            text-align: center;
+        }
+        
+        .score {
+            width: 100px;
+            text-align: center;
+        }
+        
+        .medal {
+            display: inline-block;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+        
+        .gold {
+            background: linear-gradient(135deg, #ffd700, #ffec8b);
+        }
+        
+        .silver {
+            background: linear-gradient(135deg, #c0c0c0, #e8e8e8);
+        }
+        
+        .bronze {
+            background: linear-gradient(135deg, #cd7f32, #e8c8a9);
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #4a9eff, #1a2a6c);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .back-button {
+            background: linear-gradient(135deg, #fdbb2d, #b21f1f);
+        }
+        
+        @media (max-width: 600px) {
+            .levels {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 style=" align-self: center">Cyberpunk Nexus</h1>
+            <button class="emoji-button" onclick="showLeaderboard()">🏆</button>
+        </header>
+        
+        <!-- Selection Page -->
+        <div id="selection-page" class="page active">
+            <div class="user-info">
+                <div class="user-name">Welcome, <span id="display-name">Player</span>!</div>
+                <div>Your current score: <span id="total-score">0</span> points</div>
+            </div>
+            
+            <div class="levels">
+                <div class="level-card" onclick="location.href='level1_explain.html'">
+                    <div class="level-title">Level 1: Phishing</div>
+                    <div class="level-score" id="level1-score">0 pts</div>
+                </div>
+                <div class="level-card" onclick="location.href='level2_explain.html'">
+                    <div class="level-title">Level 2: Passwords</div>
+                    <div class="level-score" id="level2-score">0 pts</div>
+                </div>
+                <div class="level-card" onclick="location.href='level3_explain.html'">
+                    <div class="level-title">Level 3: Social Engineering</div>
+                    <div class="level-score" id="level3-score">0 pts</div>
+                </div>
+                <div class="level-card" onclick="location.href='level4_explain.html'">
+                    <div class="level-title">Level 4: Malware</div>
+                    <div class="level-score" id="level4-score">0 pts</div>
+                </div>
+                <div class="level-card" onclick="location.href='level5_explain.html'">
+                    <div class="level-title">Level 5: Network Security</div>
+                    <div class="level-score" id="level5-score">0 pts</div>
+                </div>
+            </div>
+            
+            <div class="buttons">
+                <button onclick="location.href='level_selection'">Back to Level Selection</button>
+            </div>
+        </div>
+        
+        <!-- Leaderboard Page -->
+        <div id="leaderboard-page" class="page">
+            <h2 class="leaderboard-title">Leaderboard</h2>
+            
+            <div class="user-info">
+                <div class="user-name"><span id="leaderboard-user-name">Player</span>'s Progress</div>
+            </div>
+            
+            <div class="leaderboard">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="rank">Rank</th>
+                            <th>Level</th>
+                            <th class="score">Score</th>
+                            <th>Medal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body">
+                        <!-- Leaderboard rows will be inserted here -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="buttons">
+                <button class="back-button" onclick="location.href='level_selection'">Back to Levels</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="leaderboard-data" data-scores='{{ scores | tojson | default("[]") }}' data-username='{{ user.name if (user and user.name) else "Player" }}' style="display:none;"></div>
+    <script>
+        // Load scores from Flask backend
+        const dataEl = document.getElementById('leaderboard-data');
+        const scores = JSON.parse(dataEl.getAttribute('data-scores'));
+        const userName = dataEl.getAttribute('data-username');
+        
+        // Update the leaderboard display
+        function updateLeaderboard() {
+            const leaderboardBody = document.getElementById('leaderboard-body');
+            leaderboardBody.innerHTML = '';
+            
+            if (!scores || scores.length === 0) {
+                leaderboardBody.innerHTML = '<tr><td colspan="4" style="text-align: center; padding: 20px;">No scores yet. Complete levels to see your progress!</td></tr>';
+                return;
+            }
+            
+            // Sort levels by score (descending)
+            const sortedScores = [...scores].sort((a, b) => b.score - a.score);
+            
+            sortedScores.forEach((level, index) => {
+                const row = document.createElement('tr');
+                
+                // Medal icon based on level medal
+                let medalHtml = '';
+                if (level.medal) {
+                    const medalClass = level.medal.toLowerCase();
+                    medalHtml = `<span class="medal ${medalClass}"></span>`;
+                }
+                
+                row.innerHTML = `
+                    <td class="rank">${index + 1}</td>
+                    <td>${level.title}</td>
+                    <td class="score">${level.score} pts</td>
+                    <td>${medalHtml || '<span style="color:#666">—</span>'}</td>
+                `;
+                
+                leaderboardBody.appendChild(row);
+            });
+        }
+
+        // Show leaderboard page
+        function showLeaderboard() {
+            document.getElementById('selection-page').classList.remove('active');
+            document.getElementById('leaderboard-page').classList.add('active');
+            updateLeaderboard();
+        }
+
+        // Show selection page
+        function showSelectionPage() {
+            document.getElementById('leaderboard-page').classList.remove('active');
+            document.getElementById('selection-page').classList.add('active');
+        }
+
+        // Initialize the app
+        window.onload = function() {
+            document.getElementById('display-name').textContent = userName;
+            document.getElementById('leaderboard-user-name').textContent = userName;
+            
+            // Calculate and display total score
+            const totalScore = scores ? scores.reduce((sum, level) => sum + (level.score || 0), 0) : 0;
+            document.getElementById('total-score').textContent = totalScore;
+            
+            // Update level scores on selection page
+            if (scores) {
+                scores.forEach(level => {
+                    const levelNum = level.level;
+                    const scoreEl = document.getElementById(`level${levelNum}-score`);
+                    if (scoreEl) {
+                        scoreEl.textContent = `${level.score} pts`;
+                    }
+                });
+            }
+        };
+    </script>
+</body>
+</html>

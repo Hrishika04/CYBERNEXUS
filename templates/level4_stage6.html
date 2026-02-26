@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Level 4: Case Closed!</title>
+  <style>
+    body {margin:0;min-height:100vh;background:radial-gradient(circle,#0a1a2e,#1a0a3e);
+      color:#fff;font-family:'Segoe UI',sans-serif;display:flex;align-items:center;justify-content:center;}
+    .victory-box {
+      max-width:800px;padding:50px;background:rgba(30,60,100,0.4);
+      border-radius:30px;border:3px solid #00ff88;
+      box-shadow:0 0 60px rgba(0,255,136,0.6);
+      text-align:center;animation:victoryPulse 3s infinite;
+    }
+    @keyframes victoryPulse {
+      0%,100% {box-shadow:0 0 40px rgba(0,255,136,0.4);}
+      50% {box-shadow:0 0 80px rgba(0,255,136,0.9);}
+    }
+    h1 {color:#00ff88;font-size:2.5em;margin:0 0 20px 0;text-shadow:0 0 20px rgba(0,255,136,0.8);}
+    .badge-display {
+      font-size:4em;margin:20px 0;
+      animation:badgeSpin 2s ease-in-out infinite alternate;
+    }
+    @keyframes badgeSpin {
+      0% {transform:rotateY(0deg) scale(1);}
+      100% {transform:rotateY(15deg) scale(1.1);}
+    }
+    .case-summary {
+      background:rgba(0,60,60,0.5);border-radius:15px;padding:25px;margin:30px 0;
+      text-align:left;
+    }
+    .case-summary h2 {color:#7affd4;margin-top:0;}
+    .case-summary p {line-height:1.8;color:#b4ffe4;}
+    .awards {
+      display:flex;justify-content:space-around;margin:30px 0;
+    }
+    .award-item {
+      text-align:center;padding:20px;
+    }
+    .award-item strong {display:block;color:#00ff88;font-size:1.2em;margin-bottom:10px;}
+    button {
+      margin-top:30px;font-size:1.2em;padding:15px 50px;
+      background:linear-gradient(90deg,#00ff88,#00ccaa);border:0;border-radius:15px;
+      color:#000;font-weight:bold;cursor:pointer;box-shadow:0 0 30px rgba(0,255,136,0.5);
+      transition:transform 0.3s;
+    }
+    button:hover {transform:scale(1.1);}
+    .voice-box {
+      margin:30px 0;padding:20px;
+      background:rgba(20,100,100,0.3);border-radius:12px;
+      border:2px solid #00ffaa;text-align:center;
+    }
+    .voice-box b {color:#7affd4;font-size:1.1em;}
+  </style>
+</head>
+<body>
+  <div class="victory-box">
+    <h1>🎉 Case Closed!</h1>
+    <div class="badge-display">🕵️‍♂️</div>
+    
+    <div class="voice-box">
+      <b>hriya:</b> <span id="hriyaText">Excellent work, investigator!</span>
+    </div>
+    
+    <div class="case-summary">
+      <h2>Investigation Summary</h2>
+      <p><strong>Problem Identified:</strong> Credentials leaked due to unencrypted HTTP traffic.</p>
+      <p><strong>Solution Implemented:</strong> You blocked the sniffer by activating HTTPS (TLS encryption).</p>
+      <p><strong>Additional Defense:</strong> Security awareness training to prevent phishing attacks.</p>
+      <p style="color:#00ffaa;font-weight:bold;text-align:center;margin-top:20px;">
+        Attackers can still intercept packets, but with HTTPS and awareness, your data stays safe.
+      </p>
+    </div>
+    
+    <div class="awards">
+      <div class="award-item">
+        <div class="badge-display" style="font-size:2em;">🏆</div>
+        <strong>+50 Points</strong>
+      </div>
+      <div class="award-item">
+        <div class="badge-display" style="font-size:2em;">🎖️</div>
+        <strong>Digital Forensics Badge</strong>
+      </div>
+      <div class="award-item">
+        <div class="badge-display" style="font-size:2em;">⭐</div>
+        <strong>Level 4 Complete</strong>
+      </div>
+    </div>
+    
+    <button onclick="window.location.href='level4_post'">Post-Quiz</button>
+  </div>
+  
+  <script>
+    function speakLine(line) {
+      let u = new SpeechSynthesisUtterance(line);
+      u.pitch = 1.2; u.rate = 1.0;
+      window.speechSynthesis.speak(u);
+    }
+    
+    // Save game score when level 4 completes (50 points for completing all stages)
+    fetch('/update_game_score', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        level: 4,
+        score: 50,
+        completed: false  // Don't calculate total yet, wait for post-quiz
+      })
+    }).catch(err => console.error('Error saving score:', err));
+    
+    const victoryMessage = "Excellent work, investigator! You've successfully identified the breach, secured the traffic with HTTPS, and trained your users. Attackers can still intercept packets, but with encryption and awareness, your data stays safe. Congratulations on earning your Digital Forensics Badge!";
+    
+    setTimeout(() => {
+      document.getElementById('hriyaText').textContent = "Excellent work! You blocked the sniffer, secured traffic, and trained users. Your data stays safe!";
+      speakLine(victoryMessage);
+    }, 500);
+  </script>
+</body>
+</html>

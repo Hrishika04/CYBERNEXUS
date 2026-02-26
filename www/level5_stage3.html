@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Level 5: Stage 3 — Decryption Phase</title>
+  <style>
+    body {margin:0;min-height:100vh;background:radial-gradient(circle,#1a0f2e,#0a0f1e);
+      color:#fff;font-family:'Segoe UI',sans-serif;}
+    .decryption-scene {
+      max-width:800px;margin:40px auto;padding:40px;
+      background:rgba(20,30,60,0.7);border:2px solid #ffaa00;
+      border-radius:20px;box-shadow:0 0 40px rgba(255,170,0,0.4);
+    }
+    .cipher-message {
+      padding:30px;background:rgba(0,50,50,0.5);border-radius:15px;
+      margin:30px 0;text-align:center;
+    }
+    .cipher-message h3 {color:#00ffff;margin-bottom:15px;}
+    .cipher-code {
+      font-size:1.5em;color:#00cccc;font-family:'Consolas',monospace;
+      word-break:break-all;padding:20px;background:rgba(0,0,0,0.4);
+      border-radius:10px;
+    }
+    .key-choices {
+      display:flex;justify-content:space-around;margin:40px 0;gap:30px;
+    }
+    .key-choice {
+      flex:1;padding:30px;border-radius:20px;cursor:pointer;
+      transition:all 0.4s;text-align:center;
+    }
+    .key-choice.pub-key {
+      background:rgba(0,150,50,0.3);border:3px solid #00ff88;
+      box-shadow:0 0 30px rgba(0,255,136,0.5);
+    }
+    .key-choice.priv-key {
+      background:rgba(180,150,0,0.3);border:3px solid #ffd700;
+      box-shadow:0 0 30px rgba(255,215,0,0.5);
+    }
+    .key-choice:hover {
+      transform:scale(1.08);box-shadow:0 0 50px;
+    }
+    .key-choice.correct {animation:successGlow 1.5s;}
+    .key-choice.wrong {animation:shake 0.8s;}
+    @keyframes successGlow {0%,100%{transform:scale(1);}50%{transform:scale(1.15);}}
+    @keyframes shake {0%,100%{transform:translateX(0);}25%{transform:translateX(-15px);}75%{transform:translateX(15px);}}
+    .key-icon {font-size:4em;margin-bottom:15px;}
+    .decrypt-feedback {
+      margin:30px 0;padding:25px;background:rgba(0,150,50,0.3);
+      border:2px solid #00ff88;border-radius:15px;display:none;
+    }
+    .decrypt-feedback h3 {color:#00ffaa;margin-top:0;}
+    button {
+      display:block;margin:30px auto;font-size:1.1em;padding:12px 40px;
+      background:linear-gradient(90deg,#4a9eff,#00d4ff);border:0;
+      border-radius:12px;color:#fff;cursor:pointer;
+    }
+    #nextBtn {display:none;}
+    .voice-box {
+      max-width:750px;margin:20px auto;padding:25px;
+      background:rgba(30,40,60,0.8);border-radius:15px;
+      border:2px solid #60d4ff;text-align:center;
+    }
+  </style>
+</head>
+<body>
+  <h1 style="text-align:center;color:#ffaa00;margin-top:30px;font-size:2em;">
+    🔓 Stage 3: Decrypt the Message
+  </h1>
+  <div class="voice-box">
+    <b style="color:#60d4ff;">hriya:</b> <span>You received an encrypted message. Which key can decrypt it?</span>
+  </div>
+  <div class="decryption-scene">
+    <div class="cipher-message">
+      <h3>📨 Encrypted Message Received:</h3>
+      <div id="cipherText" class="cipher-code">No encrypted message yet.</div>
+    </div>
+    <div class="key-choices">
+      <div class="key-choice pub-key" onclick="selectDecryptKey(this, 'public')">
+        <div class="key-icon">🔑</div>
+        <div style="font-size:1.5em;font-weight:bold;color:#88ffaa;">PUBLIC KEY</div>
+      </div>
+      <div class="key-choice priv-key" onclick="selectDecryptKey(this, 'private')">
+        <div class="key-icon">🔐</div>
+        <div style="font-size:1.5em;font-weight:bold;color:#ffeb88;">PRIVATE KEY</div>
+      </div>
+    </div>
+    <div id="decryptFeedback" class="decrypt-feedback"></div>
+  </div>
+  <button id="nextBtn" onclick="next()">Continue</button>
+  <script>
+    const cipherTextEl = document.getElementById('cipherText');
+    const storedCipher = localStorage.getItem('level5_stage2_cipher');
+    const storedPlain = localStorage.getItem('level5_stage2_plain');
+    if(storedCipher) {
+      cipherTextEl.textContent = storedCipher;
+    } else {
+      cipherTextEl.textContent = 'No encrypted message found. Go back and complete Stage 2.';
+    }
+    function speakLine(line) {
+      let u = new SpeechSynthesisUtterance(line);
+      u.pitch = 1.1; u.rate = 1.0;
+      window.speechSynthesis.speak(u);
+    }
+    setTimeout(() => {
+      speakLine("You received an encrypted message. Which key can decrypt it?");
+    }, 600);
+    let answered = false;
+    function selectDecryptKey(box, type) {
+      if(answered) return;
+      answered = true;
+      const feedback = document.getElementById('decryptFeedback');
+      if(type === 'private') {
+        box.classList.add('correct');
+        if(!storedCipher || !storedPlain) {
+          feedback.innerHTML = '<h3>Need an encrypted message first!</h3><p>Return to Stage 2 and create one.</p>';
+          feedback.style.display = 'block';
+          speakLine('You need to encrypt a message in stage two first.');
+          answered = false;
+          box.classList.remove('correct');
+          return;
+        }
+        const decrypted = decryptWithPrivateKey(storedCipher);
+        feedback.innerHTML = '<h3> Only the private key can decrypt!</h3><p>Message revealed: "' + decrypted + '"</p>';
+        feedback.style.display = 'block';
+        speakLine("Correct! Only the private key can decrypt the ciphertext!");
+        document.getElementById('nextBtn').style.display = 'block';
+      } else {
+        box.classList.add('wrong');
+        feedback.innerHTML = '<h3> Public key cannot decrypt!</h3><p>Try again!</p>';
+        feedback.style.display = 'block';
+        speakLine("Public key cannot decrypt, try again!");
+        setTimeout(() => {
+          box.classList.remove('wrong');
+          feedback.style.display = 'none';
+          answered = false;
+        }, 2000);
+      }
+    }
+    function decryptWithPrivateKey(cipher) {
+      return cipher.split(' ').filter(Boolean).map(chunk => {
+        const value = parseInt(chunk, 10);
+        if(Number.isNaN(value)) {return '';}
+        return String.fromCharCode(value - 307);
+      }).join('');
+    }
+    function next() {
+      window.location.href = 'level5_stage4';
+    }
+  </script>
+</body>
+</html>
+

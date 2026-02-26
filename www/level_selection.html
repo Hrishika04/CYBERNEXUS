@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER NEXUS: Character Select</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a1f;
+            color: #00ff9d;
+            font-family: 'Share Tech Mono', monospace;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* CYBERPUNK BACKGROUND */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background: 
+                linear-gradient(rgba(0, 255, 157, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 157, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: gridMove 30s linear infinite;
+            z-index: 0;
+        }
+
+        .bg-glow {
+            position: fixed;
+            inset: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(0, 255, 157, 0.3), transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 100, 255, 0.3), transparent 50%);
+            z-index: 0;
+            animation: pulse 10s ease-in-out infinite;
+        }
+
+        .scanlines {
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 157, 0.03) 2px, rgba(0, 255, 157, 0.03) 4px);
+            animation: scan 7s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes gridMove { 0% { transform: translate(0, 0); } 100% { transform: translate(40px, 40px); } }
+        @keyframes pulse { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+        @keyframes scan { 0% { background-position: 0 0; } 100% { background-position: 0 100vh; } }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 2;
+            text-align: center;
+        }
+
+        header {
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.2rem;
+            color: #00ff9d;
+            text-shadow: 0 0 20px #00ff9d, 0 0 40px #00ff9d;
+            animation: neon 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes neon {
+            from { text-shadow: 0 0 20px #00ff9d, 0 0 40px #00ff9d; }
+            to { text-shadow: 0 0 30px #00ff9d, 0 0 60px #00ff9d, 0 0 90px #00ff9d; }
+        }
+
+        .trophy-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            filter: drop-shadow(0 0 10px #ffd700);
+            transition: 0.3s;
+        }
+
+        .trophy-btn:hover {
+            transform: scale(1.2) rotate(15deg);
+        }
+
+        .subtitle {
+            color: #80ffff;
+            font-size: 1.3rem;
+            margin: 15px 0 30px;
+            text-shadow: 0 0 10px #00bfff;
+        }
+
+        /* GEM GRID – 5 LEVELS */
+        .levels-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 30px;
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .gem {
+            width: 130px;
+            height: 130px;
+            margin: 0 auto;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.4s;
+            background: radial-gradient(circle at 30% 30%, #6e75ff, #3f4bd4);
+            border: 4px solid #00ff9d;
+            box-shadow: 
+                0 0 25px rgba(0, 255, 157, 0.8),
+                inset 0 0 20px rgba(255, 255, 255, 0.3);
+            border-radius: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 0 12px #000;
+        }
+
+        .gem:hover {
+            transform: scale(1.18) rotate(6deg);
+            filter: drop-shadow(0 0 25px #00ff9d);
+            box-shadow: 0 0 35px rgba(0, 255, 157, 1);
+        }
+
+        .gem-decoration {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .gem-decoration::before,
+        .gem-decoration::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: #00ff9d;
+            clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+            box-shadow: 0 0 12px #00ff9d;
+        }
+
+        .gem-decoration::before {
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .gem-decoration::after {
+            bottom: -12px;
+            left: 50%;
+            transform: translateX(-50%) rotate(180deg);
+        }
+
+        .gem-side {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: #00bfff;
+            clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+            box-shadow: 0 0 10px #00bfff;
+        }
+
+        .gem-side.left { bottom: 12px; left: -10px; }
+        .gem-side.right { bottom: 12px; right: -10px; }
+
+        /* Leaderboard Page */
+        .page { display: none; }
+        .active { display: block; }
+
+        .leaderboard-container {
+            background: rgba(0, 0, 30, 0.9);
+            border: 2px solid #00ff9d;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 800px;
+            margin: 20px auto;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 30px rgba(0, 255, 157, 0.4);
+        }
+
+        .leaderboard-title {
+            text-align: center;
+            color: #ffd700;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            text-shadow: 0 0 15px #ffd700;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(10, 10, 50, 0.6);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 255, 157, 0.2);
+        }
+
+        th {
+            background: linear-gradient(to right, #00bfff, #00ff9d);
+            color: white;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background: rgba(0, 255, 157, 0.15);
+        }
+
+        .medal-icon {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin-right: 8px;
+            box-shadow: 0 0 10px currentColor;
+        }
+
+        .gold { background: linear-gradient(135deg, #ffd700, #ffed4a); }
+        .silver { background: linear-gradient(135deg, #c0c0c0, #e8e8e8); }
+        .bronze { background: linear-gradient(135deg, #cd7f32, #e8c8a9); }
+        .diamond { background: linear-gradient(135deg, #b9f2ff, #00d4ff); }
+
+        .btn-back {
+            display: block;
+            margin: 25px auto 0;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+            transition: 0.3s;
+        }
+
+        .btn-back:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(255, 107, 107, 0.6);
+        }
+
+        @media (max-width: 768px) {
+            .levels-grid { gap: 25px; }
+            .gem { width: 110px; height: 110px; font-size: 2.3rem; }
+            h1 { font-size: 2.5rem; }
+        }
+
+        @media (max-width: 480px) {
+            .gem { width: 90px; height: 90px; font-size: 1.9rem; }
+            .subtitle { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Layers -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow"></div>
+    <div class="scanlines"></div>
+
+    <div class="container">
+
+        <!-- Header -->
+        <header>
+            <h1>SELECT LEVEL</h1>
+            <button class="trophy-btn" onclick="location.href='leaderboard'">🏆</button>
+        </header>
+
+        <p class="subtitle">Choose your challenge, Agent {{ session.get('user_name', 'Player') }}</p>
+
+        <!-- Level Selection Page -->
+        <div id="selection-page" class="page active">
+            <div class="levels-grid">
+                <!-- 5 Levels: All Unlocked -->
+                <div class="gem" onclick="location.href='level1_explain.html'">
+                    <div class="gem-decoration">
+                        <div class="gem-side left"></div>
+                        <div class="gem-side right"></div>
+                    </div>
+                    1
+                </div>
+                <div class="gem" onclick="location.href='level2_explain.html'">
+                    <div class="gem-decoration">
+                        <div class="gem-side left"></div>
+                        <div class="gem-side right"></div>
+                    </div>
+                    2
+                </div>
+                <div class="gem" onclick="location.href='level3_explain.html'">
+                    <div class="gem-decoration">
+                        <div class="gem-side left"></div>
+                        <div class="gem-side right"></div>
+                    </div>
+                    3
+                </div>
+                <div class="gem" onclick="location.href='level4_explain.html'">
+                    <div class="gem-decoration">
+                        <div class="gem-side left"></div>
+                        <div class="gem-side right"></div>
+                    </div>
+                    4
+                </div>
+               <div class="gem" onclick="location.href='level5_explain.html'">
+                    <div class="gem-decoration">
+                        <div class="gem-side left"></div>
+                        <div class="gem-side right"></div>
+                    </div>
+                    5
+                </div>
+            </div>
+        </div>
+
+        <!-- Leaderboard Page -->
+        <div id="leaderboard-page" class="page">
+            <div class="leaderboard-container">
+                <h2 class="leaderboard-title">LEADERBOARD</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Level</th>
+                            <th>Score</th>
+                            <th>Medal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboard-body"></tbody>
+                </table>
+                <button class="btn-back" onclick="showSelectionPage()">BACK TO LEVELS</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="level-data" data-levels='{{ level_data | tojson | default("[]") }}' data-username='{{ player_name if player_name else "Player" }}' data-character='{{ character if character else "Agent" }}' style="display:none;"></div>
+    <script>
+        // Load from Flask session
+        const dataEl = document.getElementById('level-data');
+        const userName = dataEl.getAttribute('data-username');
+        const userChar = dataEl.getAttribute('data-character');
+        const levelData = JSON.parse(dataEl.getAttribute('data-levels'));
+        
+        // Calculate total points
+        const totalPoints = levelData.length > 0 ? levelData.reduce((sum, level) => sum + (level.score || 0), 0) : 0;
+
+        // Go to level explain page
+        function goToLevel(num) {
+            location.href = `/level${num}_explain.html`;
+        }
+
+        // Leaderboard
+        function updateLeaderboard() {
+            const tbody = document.getElementById('leaderboard-body');
+            tbody.innerHTML = '';
+            const sorted = [...levelData].filter(l => l.score > 0).sort((a, b) => b.score - a.score);
+            sorted.forEach((lvl, i) => {
+                const row = document.createElement('tr');
+                const medal = lvl.medal ? 
+                    `<span class="medal-icon ${lvl.medal.toLowerCase()}"></span>` : 
+                    '<span style="color:#666">—</span>';
+                row.innerHTML = `
+                    <td>${i + 1}</td>
+                    <td>${lvl.title}</td>
+                    <td>${lvl.score} pts</td>
+                    <td>${medal}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Initialize leaderboard on page load if needed
+        if (levelData.length > 0) {
+            updateLeaderboard();
+        }
+
+        function showSelectionPage() {
+            document.getElementById('leaderboard-page').classList.remove('active');
+            document.getElementById('selection-page').classList.add('active');
+        }
+    </script>
+</body>
+</html>

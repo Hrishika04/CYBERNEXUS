@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Level 4: The Sniffed Secret</title>
+  <!-- Howler.js for reliable autoplay -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
+  
+  <style>
+    body {margin:0;min-height:100vh;background:#0f1420;color:#fff;font-family:'Segoe UI',sans-serif;}
+    .explain-container {
+      max-width:900px;margin:40px auto;padding:40px;
+      background:rgba(20,30,50,0.6);border-radius:25px;
+      border:2px solid #ff4400;box-shadow:0 0 50px rgba(255,68,0,0.3);
+    }
+    h1 {color:#ff4400;text-align:center;margin-bottom:30px;font-size:2.5em;text-shadow:0 0 20px #ff4400;}
+    
+    .voice-controls {
+      text-align:center;margin:30px 0;
+    }
+    .progress-bar {
+      width:100%;height:8px;background:#331100;border-radius:4px;overflow:hidden;margin:15px 0;
+    }
+    .progress {height:100%;width:0%;background:linear-gradient(90deg,#ff4400,#ff8800);transition:width 0.1s;}
+    
+    .hriya-box {
+      background:rgba(100,30,0,0.4);border-radius:15px;padding:30px;
+      margin:30px 0;border-left:5px solid #ff8800;position:relative;
+    }
+    .hriya-box p {line-height:1.9;color:#ffd4b8;font-size:1.1em;margin:12px 0;transition:0.3s;}
+    .hriya-box p.speaking {color:#fff;text-shadow:0 0 15px #ff8800;font-weight:bold;}
+    
+    .btn {
+      display:inline-block;margin:20px 10px;font-size:1.2em;padding:15px 50px;
+      background:linear-gradient(90deg,#ff4400,#ff8800);border:0;
+      border-radius:15px;color:#fff;font-weight:bold;cursor:pointer;
+      box-shadow:0 0 30px rgba(255,68,0,0.5);text-decoration:none;
+      transition:all 0.3s;
+    }
+    .btn:hover {transform:scale(1.05);box-shadow:0 0 40px rgba(255,68,0,0.7);}
+    #skipBtn {background:#ff3333;}
+  </style>
+</head>
+<body>
+
+  <div class="explain-container">
+    <h1>Level 4: The Sniffed Secret</h1>
+
+    <div class="voice-controls">
+      <p style="color:#ff8800;"><strong>Hriya is speaking...</strong></p>
+      <div class="progress-bar"><div class="progress" id="progress"></div></div>
+      <button id="skipBtn" style="display:none;">Skip Narration</button>
+    </div>
+
+    <div class="hriya-box" id="hriyaText">
+      <p><strong style="color:#ff8800;">Hriya:</strong> Welcome to The Sniffed Secret! You're now a cyber forensics investigator analyzing a breach.</p>
+      <p>Learn about HTTP vs HTTPS encryption and how attackers intercept unencrypted traffic to steal credentials. Understand packet analysis and how to secure communications with proper encryption protocols.</p>
+      <p>You'll investigate a real breach scenario, identify vulnerable traffic, and implement security solutions to prevent future attacks.</p>
+    </div>
+
+    <div style="text-align:center;">
+      <a href="level4_pre" class="btn" id="continueBtn" style="display:none;">Continue to Pre-Quiz</a>
+    </div>
+  </div>
+
+  <script>
+    let sound = null;
+    let isPlaying = false;
+    let audioUnlocked = false;
+
+    function initAudio() {
+      if (sound) return;
+      sound = new Howl({
+        src: ['/static/audio/level4ex.mp3'],  // Your voice file
+        volume: 0.9,
+        onend: finishNarration,
+        onloaderror: () => console.log("Audio not found: /static/audio/level4_explanation.mp3"),
+        onplayerror: () => console.log("Play blocked until user interaction")
+      });
+    }
+
+    function startNarration() {
+      if (isPlaying || !sound) return;
+      isPlaying = true;
+      document.getElementById('skipBtn').style.display = 'inline-block';
+      document.getElementById('progress').style.width = '0%';
+
+      sound.play();
+
+      // Progress bar update
+      const interval = setInterval(() => {
+        if (sound && sound.playing()) {
+          const progress = (sound.seek() / sound.duration()) * 100;
+          document.getElementById('progress').style.width = progress + '%';
+          if (progress >= 99) clearInterval(interval);
+        }
+      }, 100);
+    }
+
+    function finishNarration() {
+      isPlaying = false;
+      document.getElementById('progress').style.width = '100%';
+      document.getElementById('skipBtn').style.display = 'none';
+      document.getElementById('continueBtn').style.display = 'inline-block';
+    }
+
+    document.getElementById('skipBtn').onclick = () => {
+      if (sound) sound.stop();
+      finishNarration();
+    };
+
+    // Unlock audio on first gesture
+    function unlockAudio() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      Howler.volume(0.9);
+      initAudio();
+      setTimeout(startNarration, 800);
+    }
+
+    ['click', 'touchstart', 'keydown', 'scroll'].forEach(evt => {
+      document.addEventListener(evt, unlockAudio, { once: true, passive: true });
+    });
+
+    window.addEventListener('load', () => {
+      initAudio();
+      const hint = document.createElement('p');
+      
+      hint.style.color = '#ff8800'; hint.style.fontSize = '1.1em'; hint.style.textAlign = 'center';
+      document.querySelector('.voice-controls').prepend(hint);
+    });
+  </script>
+</body>
+</html>

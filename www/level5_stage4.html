@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Level 5: Stage 4 — Digital Signature Verification</title>
+  <style>
+    body {margin:0;min-height:100vh;background:#1a0f2e;color:#fff;font-family:'Segoe UI',sans-serif;}
+    .signature-box {
+      max-width:800px;margin:40px auto;padding:40px;
+      background:rgba(30,40,80,0.6);border:2px solid #ff00aa;
+      border-radius:20px;box-shadow:0 0 50px rgba(255,0,170,0.4);
+    }
+    .message-display {
+      padding:30px;background:rgba(50,30,80,0.5);border-radius:15px;
+      margin:30px 0;text-align:center;
+    }
+    .message-display h3 {color:#ff66ff;margin-bottom:15px;}
+    .message-text {
+      font-size:1.8em;color:#fff;font-weight:bold;padding:20px;
+      background:rgba(139,0,139,0.3);border-radius:10px;
+    }
+    .verification-options {
+      display:flex;flex-direction:column;gap:20px;margin:40px 0;
+    }
+    .verify-option {
+      padding:25px;border-radius:15px;cursor:pointer;
+      transition:all 0.4s;text-align:left;
+    }
+    .verify-option.send-pub {
+      background:rgba(0,150,50,0.3);border:2px solid #520f52;
+    }
+    .verify-option.send-priv {
+      background:rgba(150,0,50,0.3);border:2px solid #63055b;
+    }
+    .verify-option:hover {
+      transform:translateX(15px);box-shadow:0 0 30px;
+    }
+    .verify-option.send-pub:hover {box-shadow:0 0 40px rgba(107, 16, 110, 0.6);}
+    .verify-option.send-priv:hover {box-shadow:0 0 40px rgba(160, 31, 117, 0.6);}
+    .verify-option.correct {
+      animation:successGlow 1.5s;
+      border-color:#00ff88;background:rgba(59, 14, 66, 0.5);
+    }
+    .verify-option.wrong {
+      animation:shake 0.8s;
+    }
+    @keyframes successGlow {0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+    @keyframes shake {0%,100%{transform:translateX(0);}25%{transform:translateX(-15px);}75%{transform:translateX(15px);}}
+    .verify-title {font-size:1.3em;font-weight:bold;margin-bottom:10px;}
+    .verify-option.send-pub .verify-title {color:hsl(166, 53%, 47%);}
+    .verify-option.send-priv .verify-title {color:#af4f9a;}
+    .stamp-verified {
+      margin:30px 0;padding:30px;background:rgba(0,200,100,0.4);
+      border:3px solid #00ff88;border-radius:20px;text-align:center;display:none;
+    }
+    .stamp-text {
+      font-size:3em;margin:15px 0;text-shadow:0 0 20px rgba(0,255,136,0.8);
+    }
+    button {
+      display:block;margin:30px auto;font-size:1.1em;padding:12px 40px;
+      background:linear-gradient(90deg,#4a9eff,#00d4ff);border:0;
+      border-radius:12px;color:#fff;cursor:pointer;
+    }
+    #nextBtn {display:none;}
+    .voice-box {
+      max-width:750px;margin:20px auto;padding:25px;
+      background:rgba(30,40,60,0.8);border-radius:15px;
+      border:2px solid #60d4ff;text-align:center;
+    }
+  </style>
+</head>
+<body>
+  <h1 style="text-align:center;color:#ff00aa;margin-top:30px;font-size:2em;">
+    ✍️ Stage 4: Digital Signature Verification
+  </h1>
+  <div class="voice-box">
+    <b style="color:#60d4ff;">hriya:</b> <span>Check if this message is authentic using the right key!</span>
+  </div>
+  <div class="signature-box">
+    <div class="message-display">
+      <h3>📨 Message Received:</h3>
+      <div class="message-text">Transfer 1 million credits</div>
+    </div>
+    <div class="verification-options">
+      <div class="verify-option send-pub" onclick="verifySignature(this,'public')">
+        <div class="verify-title"> Use Sender's Public Key</div>
+        <p style="color:#aaaaaa;">Verify the signature</p>
+      </div>
+      <div class="verify-option send-priv" onclick="verifySignature(this,'private')">
+        <div class="verify-title"> Use Sender's Private Key</div>
+        <p style="color:#aaaaaa;">This won't verify the signature</p>
+      </div>
+    </div>
+    <div id="stamp" class="stamp-verified">
+      <div style="color:#00ff88;font-size:1.5em;margin-bottom:15px;"> SIGNATURE VERIFIED</div>
+      <div class="stamp-text">AUTHENTIC</div>
+      <p>Digital signatures prove who really sent the message.</p>
+    </div>
+  </div>
+  <button id="nextBtn" onclick="next()">Continue</button>
+  <script>
+    function speakLine(line) {
+      let u = new SpeechSynthesisUtterance(line);
+      u.pitch = 1.15; u.rate = 1.0;
+      window.speechSynthesis.speak(u);
+    }
+    setTimeout(() => {
+      speakLine("Check if this message is authentic using the right key!");
+    }, 600);
+    let answered = false;
+    function verifySignature(box, type) {
+      if(answered) return;
+      answered = true;
+      if(type === 'public') {
+        box.classList.add('correct');
+        document.getElementById('stamp').style.display = 'block';
+        speakLine("Correct! Digital signatures prove who really sent the message.");
+        setTimeout(() => {
+          document.getElementById('nextBtn').style.display = 'block';
+        }, 2500);
+      } else {
+        box.classList.add('wrong');
+        speakLine("That won't verify the signature. Remember, public key checks authenticity.");
+        setTimeout(() => {
+          box.classList.remove('wrong');
+          answered = false;
+        }, 2000);
+      }
+    }
+    function next() {
+      window.location.href = 'level5_victory';
+    }
+  </script>
+</body>
+</html>
+

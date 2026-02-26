@@ -1,0 +1,16 @@
+{
+  "appId": "com.bit.CyberNexus",
+  "appName": "CyberNexus",
+  "webDir": "www",
+  "server": {
+    "url": "http://10.0.2.2:5000",
+    "cleartext": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 3000,
+      "launchAutoHide": true,
+      "backgroundColor": "#667eea"
+    }
+  }
+}

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Cyber Word Puzzle - Level 1</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+  <style>
+    body {
+      font-family: 'Orbitron', sans-serif;
+      background: radial-gradient(ellipse at top, #0a0a0a 0%, #000 60%) fixed;
+      color: #00ffff;
+      overflow: hidden;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header {
+      flex: 0 0 auto;
+      padding: 10px;
+    }
+
+    .intro-message {
+      background: rgba(0, 255, 255, 0.1);
+      border: 2px dashed #00ffff;
+      border-radius: 15px;
+      padding: 20px;
+      margin: 20px auto;
+      max-width: 900px;
+      font-size: 1.8rem;
+      text-shadow: 0 0 15px #00ffff;
+      animation: pulseGlow 3s infinite;
+      backdrop-filter: blur(5px);
+    }
+
+    .game-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .info-box {
+      background: rgba(0, 0, 0, 0.7);
+      border: 2px solid #00ffff;
+      border-radius: 15px;
+      padding: 15px;
+      margin: 15px auto;
+      max-width: 90%;
+      box-shadow: 0 0 25px #00ffff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(10, 40px);
+      gap: 6px;
+      justify-content: center;
+      margin: 20px auto;
+      padding: 10px;
+      background: rgba(0, 50, 50, 0.3);
+      border-radius: 10px;
+      max-width: 480px;
+    }
+
+    .cell {
+      width: 40px;
+      height: 40px;
+      border: 1px solid #00ffff;
+      background: #001a1a;
+      color: #00ffff;
+      font-size: 18px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s;
+    }
+
+    .cell.highlighted {
+      background: #00ffff !important;
+      color: #000 !important;
+      box-shadow: 0 0 20px #00ffff, inset 0 0 10px #000;
+      transform: scale(1.1);
+      z-index: 10;
+    }
+
+    .cell.found {
+      background: #00ff88 !important;
+      color: #000 !important;
+      box-shadow: 0 0 20px #00ff88, inset 0 0 10px #000;
+      transform: scale(1.05);
+      z-index: 5;
+      cursor: default;
+    }
+
+    .cell.selected {
+      background: #ff00ff !important;
+      color: #000 !important;
+      box-shadow: 0 0 20px #ff00ff, inset 0 0 10px #000;
+      transform: scale(1.05);
+      z-index: 5;
+    }
+
+    .timer, .score-box {
+      font-size: 24px;
+      margin: 10px;
+      text-shadow: 0 0 10px #00ffff;
+    }
+
+    .controls {
+      margin: 20px;
+    }
+
+    button {
+      background: none;
+      border: 2px solid #00ffff;
+      color: #00ffff;
+      padding: 12px 30px;
+      margin: 0 10px;
+      border-radius: 50px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #00ffff;
+      color: #000;
+      box-shadow: 0 0 20px #00ffff;
+    }
+
+    .hidden { display: none; }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 20px #00ffff; }
+      50% { box-shadow: 0 0 40px #00ffff, 0 0 60px #00ffff; }
+    }
+    
+    .word-list {
+      background: rgba(0, 0, 0, 0.7);
+      border: 2px solid #00ffff;
+      border-radius: 15px;
+      padding: 15px;
+      margin: 15px auto;
+      max-width: 90%;
+      box-shadow: 0 0 25px #00ffff;
+    }
+    
+    .word-list ul {
+      list-style-type: none;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+    }
+    
+    .word-list li {
+      padding: 8px 15px;
+      border: 1px solid #00ffff;
+      border-radius: 5px;
+      transition: all 0.3s;
+    }
+    
+    .word-list li.found {
+      background: #00ff88;
+      color: #000;
+      border-color: #00ff88;
+      box-shadow: 0 0 10px #00ff88;
+    }
+    
+    .success-message {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0, 255, 136, 0.9);
+      color: #000;
+      padding: 20px 40px;
+      border-radius: 15px;
+      font-size: 24px;
+      font-weight: bold;
+      z-index: 100;
+      box-shadow: 0 0 30px #00ff88;
+      display: none;
+    }
+    
+    .current-word {
+      font-size: 20px;
+      margin: 10px;
+      min-height: 30px;
+      color: #ff00ff;
+      text-shadow: 0 0 10px #ff00ff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>CYBERSECURITY WORD HUNT</h1>
+
+    <!-- INTRO MESSAGE -->
+    <div class="intro-message" id="introMessage">
+      <strong>Decrypt the Grid.</strong><br>
+      Only the Sharpest Minds Survive the Cyber Maze.<br>
+      <em>Booting into Cyber Defense Mode…</em><br>
+      <span style="font-size:1.4rem; color:#ff00ff;">Find the Threats Before Time Runs Out!</span>
+    </div>
+  </div>
+
+  <div class="game-container">
+    <div class="info-box hidden" id="infoBox">
+      <p id="clueText">Get ready… your clue will appear here.</p>
+    </div>
+
+    <div class="timer hidden">Time left: <span id="timeLeft">30</span>s</div>
+    <div class="score-box hidden">Score: <span id="score">0</span></div>
+    <div class="current-word hidden" id="currentWord"></div>
+    
+    <div class="word-list hidden" id="wordList">
+      <h3>Words to Find:</h3>
+      <ul id="wordListItems"></ul>
+    </div>
+
+    <div class="grid hidden" id="puzzleGrid"></div>
+
+    <div class="controls">
+      <button id="startBtn">START MISSION</button>
+      <button id="restartBtn" class="hidden">RESTART</button>
+      <div class="btn-container">
+        <a href="level1_post" class="btn"> Post-Quiz</a>
+        </div>
+    </div>
+  </div>
+
+  <div class="success-message" id="successMessage">WORD FOUND! +10 POINTS</div>
+
+  <script>
+    // VOICE & SOUND
+    const voice = new Howl({ src: ['https://assets.mixkit.co/sfx/preview/mixkit-computer-sci-fi-alert-1008.mp3'], volume: 0.8 });
+    const clickSound = new Howl({ src: ['https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3'], volume: 0.4 });
+    const correctSound = new Howl({ src: ['https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3'], volume: 0.7 });
+    const undoSound = new Howl({ src: ['https://assets.mixkit.co/sfx/preview/mixkit-arcade-game-jump-coin-216.mp3'], volume: 0.5 });
+
+    // Play voice on load
+    window.addEventListener('load', () => {
+      setTimeout(() => voice.play(), 500);
+    });
+
+    // Game state
+    const clues = [
+      { word: "PHISHING", definition: "Fake emails that steal your data." },
+      { word: "FIREWALL", definition: "Blocks hackers from entering." },
+      { word: "ENCRYPTION", definition: "Scrambles data only you can read." },
+      { word: "PASSWORD", definition: "Your digital key — keep it strong!" },
+      { word: "ANTIVIRUS", definition: "Scans and destroys malware." },
+      { word: "HACKING", definition: "Breaking in without permission." },
+      { word: "RANSOMWARE", definition: "Locks your files for ransom." }
+    ];
+
+    let foundWords = [];
+    let score = 0;
+    let timeLeft = 30;
+    let timer;
+    let currentClueIndex = 0;
+    let gameStarted = false;
+    let isDragging = false;
+    let selectedCells = [];
+    let wordPositions = {}; // Track positions of words in the grid
+
+    const gridSize = 10;
+    const gridElement = document.getElementById("puzzleGrid");
+    let grid = [];
+
+    // Build & render grid
+    function buildGrid() {
+      grid = Array.from({ length: gridSize }, () => Array(gridSize).fill(""));
+      gridElement.innerHTML = '';
+      wordPositions = {};
+
+      clues.forEach(c => placeWord(c.word));
+      fillEmptyCells();
+
+      grid.forEach((row, r) => {
+        row.forEach((letter, c) => {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          cell.textContent = letter;
+          cell.dataset.row = r;
+          cell.dataset.col = c;
+          cell.dataset.id = `${r}-${c}`;
+
+          // Mouse events
+          cell.addEventListener("mousedown", startDrag);
+          cell.addEventListener("mouseenter", dragOver);
+          cell.addEventListener("mouseup", endDrag);
+          cell.addEventListener("dblclick", undoAll);
+
+          gridElement.appendChild(cell);
+        });
+      });
+      
+      // Create word list
+      const wordListItems = document.getElementById("wordListItems");
+      wordListItems.innerHTML = '';
+      clues.forEach(clue => {
+        const li = document.createElement("li");
+        li.textContent = clue.word;
+        li.id = `word-${clue.word}`;
+        wordListItems.appendChild(li);
+      });
+    }
+
+    function placeWord(word) {
+      const dirs = [[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];
+      let placed = false;
+      let attempts = 0;
+      
+      while (!placed && attempts < 300) {
+        const dir = dirs[Math.floor(Math.random() * dirs.length)];
+        const r = Math.floor(Math.random() * (gridSize - word.length * Math.abs(dir[0])));
+        const c = Math.floor(Math.random() * (gridSize - word.length * Math.abs(dir[1])));
+        
+        if (canPlace(word, r, c, dir[0], dir[1])) {
+          // Store word positions
+          wordPositions[word] = [];
+          
+          for (let i = 0; i < word.length; i++) {
+            const nr = r + i*dir[0];
+            const nc = c + i*dir[1];
+            grid[nr][nc] = word[i];
+            wordPositions[word].push({row: nr, col: nc, cell: null});
+          }
+          placed = true;
+        }
+        attempts++;
+      }
+    }
+
+    function canPlace(word, r, c, dr, dc) {
+      for (let i = 0; i < word.length; i++) {
+        const nr = r + i*dr, nc = c + i*dc;
+        if (nr < 0 || nr >= gridSize || nc < 0 || nc >= gridSize) return false;
+        if (grid[nr][nc] && grid[nr][nc] !== word[i]) return false;
+      }
+      return true;
+    }
+
+    function fillEmptyCells() {
+      const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      for (let r = 0; r < gridSize; r++) {
+        for (let c = 0; c < gridSize; c++) {
+          if (!grid[r][c]) grid[r][c] = letters[Math.floor(Math.random() * letters.length)];
+        }
+      }
+    }
+
+    // DRAG SELECTION
+    function startDrag(e) {
+      if (!gameStarted) return;
+      isDragging = true;
+      const cell = e.target;
+      
+      // Only allow selection if cell is not already found or selected
+      if (!cell.classList.contains("found") && !cell.classList.contains("selected")) {
+        selectCell(cell);
+        clickSound.play();
+      }
+    }
+
+    function dragOver(e) {
+      if (!isDragging) return;
+      const cell = e.target;
+      
+      // Only allow selection if cell is not already found or selected
+      if (cell.classList.contains("cell") && 
+          !selectedCells.includes(cell) && 
+          !cell.classList.contains("found") && 
+          !cell.classList.contains("selected")) {
+        selectCell(cell);
+      }
+    }
+
+    function endDrag() {
+      isDragging = false;
+      checkSelection();
+    }
+
+    function selectCell(cell) {
+      cell.classList.add("selected");
+      selectedCells.push(cell);
+      updateCurrentWordDisplay();
+    }
+
+    function updateCurrentWordDisplay() {
+      const currentWordElement = document.getElementById("currentWord");
+      const selectedText = selectedCells.map(c => c.textContent).join('');
+      currentWordElement.textContent = `Current selection: ${selectedText}`;
+    }
+
+    function checkSelection() {
+      if (selectedCells.length === 0) return;
+      
+      const selectedText = selectedCells.map(c => c.textContent).join('');
+      const target = clues[currentClueIndex].word;
+      const rev = target.split('').reverse().join('');
+
+      // Check if selection matches the target word (forward or backward)
+      if (selectedText === target || selectedText === rev) {
+        if (!foundWords.includes(target)) {
+          foundWords.push(target);
+          score += 10;
+          document.getElementById('score').textContent = score;
+          correctSound.play();
+          
+          // Show success message
+          const successMsg = document.getElementById('successMessage');
+          successMsg.style.display = 'block';
+          setTimeout(() => {
+            successMsg.style.display = 'none';
+          }, 1500);
+          
+          // Mark word as found in the list
+          document.getElementById(`word-${target}`).classList.add('found');
+          
+          // Mark cells as permanently found
+          selectedCells.forEach(cell => {
+            cell.classList.remove("selected");
+            cell.classList.add("found");
+          });
+          
+          selectedCells = [];
+          document.getElementById("currentWord").textContent = "";
+          
+          // Move to next clue after a brief delay
+          setTimeout(() => {
+            nextClue();
+          }, 1000);
+        }
+      } else {
+        // Clear selection if wrong (after a brief delay to show feedback)
+        setTimeout(() => {
+          clearSelection();
+        }, 500);
+      }
+    }
+
+    // Clear current selection
+    function clearSelection() {
+      selectedCells.forEach(cell => {
+        if (!cell.classList.contains("found")) {
+          cell.classList.remove("selected");
+        }
+      });
+      selectedCells = [];
+      document.getElementById("currentWord").textContent = "";
+    }
+
+    // UNDO ALL (Double-click)
+    function undoAll(e) {
+      e.preventDefault();
+      clearSelection();
+      undoSound.play();
+    }
+
+    // Timer & Clues
+    function startTimer() {
+      clearInterval(timer);
+      timeLeft = 30;
+      document.getElementById('timeLeft').textContent = timeLeft;
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById('timeLeft').textContent = timeLeft;
+        if (timeLeft <= 0) {
+          // Time's up - move to next clue
+          clearSelection();
+          nextClue();
+        }
+      }, 1000);
+    }
+
+    function showClue() {
+      if (currentClueIndex < clues.length) {
+        document.getElementById('clueText').textContent = clues[currentClueIndex].definition;
+      }
+    }
+
+    function nextClue() {
+      clearSelection();
+      currentClueIndex++;
+      if (currentClueIndex >= clues.length) {
+        endGame();
+        return;
+      }
+      showClue();
+      startTimer();
+    }
+
+    function endGame() {
+      clearInterval(timer);
+      document.getElementById('finishBtn').classList.remove('hidden');
+      document.getElementById('infoBox').innerHTML = `
+        <h3>MISSION COMPLETE!</h3>
+        <p>Final Score: ${score}/${clues.length * 10}</p>
+        <p>Words Found: ${foundWords.length}/${clues.length}</p>
+      `;
+      
+      // Save game score to backend
+      fetch('/update_game_score', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          level: 1,
+          score: score,
+          completed: true
+        })
+      }).catch(err => console.error('Error saving score:', err));
+    }
+
+    // UI Controls
+    document.getElementById('startBtn').addEventListener('click', () => {
+      gameStarted = true;
+      document.getElementById('introMessage').style.display = 'none';
+      document.querySelectorAll('.hidden').forEach(el => el.classList.remove('hidden'));
+      document.getElementById('startBtn').classList.add('hidden');
+      buildGrid();
+      showClue();
+      startTimer();
+    });
+
+    document.getElementById('restartBtn').addEventListener('click', () => location.reload());
+    document.getElementById('finishBtn').addEventListener('click', () => {
+      window.location.href = 'level1_post';
+    });
+
+    // Title glow
+    anime({
+      targets: 'h1',
+      textShadow: ['0 0 10px #00ffff', '0 0 40px #00ffff'],
+      duration: 2000,
+      direction: 'alternate',
+      loop: true
+    });
+  </script>
+</body>
+</html>

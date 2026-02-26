@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Level 5: Stage 1 — Pick the Right Key</title>
+  <style>
+    body {margin:0;min-height:100vh;background:radial-gradient(circle,#0a151a,#1a0a25);
+      color:#fff;font-family:'Segoe UI',sans-serif;}
+    .key-display {
+      display:flex;justify-content:space-around;max-width:900px;margin:40px auto;
+      gap:40px;
+    }
+    .key-box {
+      flex:1;padding:30px;border-radius:20px;cursor:pointer;
+      transition:all 0.4s;text-align:center;
+    }
+    .key-box.public {
+      background:rgba(0,150,50,0.3);border:3px solid #00ff88;
+      box-shadow:0 0 30px rgba(0,255,136,0.5);
+    }
+    .key-box.private {
+      background:rgba(180,150,0,0.3);border:3px solid #ffd700;
+      box-shadow:0 0 30px rgba(255,215,0,0.5);
+    }
+    .key-box:hover {
+      transform:scale(1.1);box-shadow:0 0 50px;
+    }
+    .key-box.public:hover {box-shadow:0 0 60px rgba(0,255,136,0.8);}
+    .key-box.private:hover {box-shadow:0 0 60px rgba(255,215,0,0.8);}
+    .key-box.correct-anim {
+      animation:successGlow 1.5s;
+      box-shadow:0 0 80px rgba(0,255,136,1);
+    }
+    .key-box.wrong-anim {
+      animation:shakeRed 0.8s;
+    }
+    @keyframes successGlow {0%,100%{transform:scale(1);}50%{transform:scale(1.15);}}
+    @keyframes shakeRed {0%,100%{transform:translateX(0);}25%{transform:translateX(-15px);}75%{transform:translateX(15px);}}
+    .key-emoji {font-size:5em;margin-bottom:20px;}
+    .key-title {font-size:1.8em;margin-bottom:15px;font-weight:bold;}
+    .key-box.public .key-title {color:#00ff88;}
+    .key-box.private .key-title {color:#ffd700;}
+    .voice-box {
+      max-width:700px;margin:30px auto;padding:25px;
+      background:rgba(20,40,60,0.8);border-radius:15px;
+      border:2px solid #60d4ff;text-align:center;
+    }
+    button {
+      display:block;margin:30px auto;font-size:1.2em;padding:15px 50px;
+      background:linear-gradient(90deg,#00ffff,#00aaff);border:0;
+      border-radius:15px;color:#000;font-weight:bold;cursor:pointer;
+      box-shadow:0 0 30px rgba(0,255,255,0.5);
+    }
+    #nextBtn {display:none;}
+    .feedback-box {
+      margin:20px auto;max-width:600px;padding:25px;
+      background:rgba(0,150,50,0.3);border:2px solid #00ff88;
+      border-radius:15px;text-align:center;display:none;
+    }
+    .feedback-box h3 {color:#00ffaa;margin-top:0;}
+    .feedback-box p {color:#b8ffe4;}
+  </style>
+</head>
+<body>
+  <h1 style="text-align:center;color:#00ffff;margin-top:40px;font-size:2em;">
+    🔐 Stage 1: Pick the Right Key
+  </h1>
+  <div class="voice-box">
+    <b style="color:#60d4ff;">hriya:</b> <span>You want to send an encrypted message to another agent. Which key should you use?</span>
+  </div>
+  <div class="key-display">
+    <div class="key-box public" onclick="selectKey(this, 'public')">
+      <div class="key-emoji">🔑</div>
+      <div class="key-title">PUBLIC KEY</div>
+      <p style="color:#88ffaa;">(Green - Shared openly)</p>
+    </div>
+    <div class="key-box private" onclick="selectKey(this, 'private')">
+      <div class="key-emoji">🔐</div>
+      <div class="key-title">PRIVATE KEY</div>
+      <p style="color:#ffeb88;">(Gold - Kept secret)</p>
+    </div>
+  </div>
+  <div id="feedback" class="feedback-box"></div>
+  <button id="nextBtn" onclick="next()">Continue</button>
+  <script>
+    function speakLine(line) {
+      let u = new SpeechSynthesisUtterance(line);
+      u.pitch = 1.1; u.rate = 1.0;
+      window.speechSynthesis.speak(u);
+    }
+    setTimeout(() => {
+      speakLine("You want to send an encrypted message to another agent. Which key should you use?");
+    }, 600);
+    let answered = false;
+    function selectKey(box, type) {
+      if(answered) return;
+      answered = true;
+      const feedback = document.getElementById('feedback');
+      if(type === 'public') {
+        box.classList.add('correct-anim');
+        feedback.innerHTML = '<h3> Correct!</h3><p>Anyone can encrypt with the public key, but only the private key can unlock it!</p>';
+        feedback.style.display = 'block';
+        speakLine("Correct! Anyone can encrypt with the public key, but only the private key can unlock it.");
+        document.getElementById('nextBtn').style.display = 'block';
+      } else {
+        box.classList.add('wrong-anim');
+        feedback.innerHTML = '<h3> That\'s the private key!</h3><p>If you send with this, the secret won\'t stay safe. Try again!</p>';
+        feedback.style.display = 'block';
+        speakLine("That's the private key! If you send with this, the secret won't stay safe. Try again!");
+        setTimeout(() => {
+          box.classList.remove('wrong-anim');
+          feedback.style.display = 'none';
+          answered = false;
+        }, 2500);
+      }
+    }
+    function next() {
+      window.location.href = 'level5_stage2';
+    }
+  </script>
+</body>
+</html>
+

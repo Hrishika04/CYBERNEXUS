@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Level 4: Stage 5 — Hacker Strikes Back</title>
+  <style>
+    body {margin:0;min-height:100vh;background:#2a0a0a;color:#fff;font-family:'Segoe UI',sans-serif;}
+    .hacker-return {
+      text-align:center;padding:30px;max-width:800px;margin:30px auto;
+      background:rgba(100,0,0,0.3);border:3px solid #ff3333;
+      border-radius:20px;box-shadow:0 0 40px rgba(255,0,0,0.6);
+      animation:pulseGlow 2s infinite;
+    }
+    @keyframes pulseGlow {
+      0%,100% {box-shadow:0 0 30px rgba(255,0,0,0.4);}
+      50% {box-shadow:0 0 60px rgba(255,0,0,0.9);}
+    }
+    h2 {color:#ff6666;margin-top:0;}
+    .phishing-safeguards {
+      display:flex;flex-direction:column;gap:20px;max-width:700px;margin:40px auto;padding:20px;
+    }
+    .safeguard-card {
+      background:rgba(50,30,30,0.8);border:2px solid #aa5555;
+      border-radius:15px;padding:25px;cursor:pointer;transition:all 0.3s;
+    }
+    .safeguard-card:hover {
+      border-color:#dd7777;background:rgba(70,40,40,1);
+      transform:translateY(-5px);box-shadow:0 0 30px rgba(221,119,119,0.5);
+    }
+    .safeguard-card.correct {
+      border-color:#00ff88;background:rgba(0,139,69,0.4);
+      animation:successPulse 1s;
+    }
+    .safeguard-card.wrong {
+      border-color:#ff5555;background:rgba(139,0,0,0.4);
+      animation:shake 0.6s;
+    }
+    @keyframes successPulse {
+      0%,100% {box-shadow:0 0 0 rgba(0,255,136,0.5);}
+      50% {box-shadow:0 0 40px rgba(0,255,136,0.9);}
+    }
+    @keyframes shake {
+      0%,100% {transform:translateX(0);}
+      25% {transform:translateX(-15px);}
+      75% {transform:translateX(15px);}
+    }
+    button {
+      display:block;margin:30px auto;font-size:1.1em;padding:12px 40px;
+      background:linear-gradient(90deg,#4a9eff,#00d4ff);border:0;border-radius:12px;
+      color:#fff;cursor:pointer;
+    }
+    #nextBtn {display:none;}
+    .voice-box {
+      max-width:750px;margin:20px auto;padding:25px;
+      background:rgba(40,20,20,0.85);border-radius:15px;
+      border:2px solid #ff6666;text-align:center;
+    }
+  </style>
+</head>
+<body>
+  <div class="hacker-return">
+    <h2>😏 Vex Strikes Back!</h2>
+    <p style="font-size:1.2em;">"HTTPS stops me... but what if I trick your users with a fake login page?"</p>
+  </div>
+  <div class="voice-box">
+    <b style="color:#60d4ff;">hriya:</b> <span>Choose an additional safeguard to prevent phishing attacks.</span>
+  </div>
+  <div class="phishing-safeguards">
+    <div class="safeguard-card" onclick="selectSafeguard(this,'correct')">
+      <div style="font-size:1.2em;margin-bottom:10px;"> Educate employees to spot phishing</div>
+      <p style="color:#aaa;">Security awareness training helps users recognize fake login pages.</p>
+    </div>
+    
+    <div class="safeguard-card" onclick="selectSafeguard(this,'wrong')">
+      <div style="font-size:1.2em;margin-bottom:10px;"> Ignore – HTTPS is enough</div>
+      <p style="color:#aaa;">Phishing can bypass encryption by tricking users directly.</p>
+    </div>
+    
+    <div class="safeguard-card" onclick="selectSafeguard(this,'wrong')">
+      <div style="font-size:1.2em;margin-bottom:10px;"> Use shorter passwords</div>
+      <p style="color:#aaa;">Shorter passwords make things worse, not better.</p>
+    </div>
+  </div>
+  <button id="nextBtn" onclick="next()">Complete Investigation</button>
+  
+  <script>
+    function speakLine(line, who='hriya') {
+      let u = new SpeechSynthesisUtterance(line);
+      if(who === 'vex') {
+        u.pitch = 0.5; u.rate = 0.95;
+      } else {
+        u.pitch = 1.15; u.rate = 1.1;
+      }
+      window.speechSynthesis.speak(u);
+    }
+    
+    setTimeout(() => {
+      speakLine("HTTPS stops me... but what if I trick your users with a fake login page?", 'vex');
+    }, 600);
+    
+    setTimeout(() => {
+      speakLine("Choose an additional safeguard to prevent phishing attacks.", 'hriya');
+    }, 4000);
+    
+    let answered = false;
+    function selectSafeguard(card, type) {
+      if(answered) return;
+      answered = true;
+      
+      if(type === 'correct') {
+        card.classList.add('correct');
+        speakLine("Excellent! HTTPS is powerful, but phishing bypasses encryption. Security awareness matters too.");
+        setTimeout(() => {
+          document.getElementById('nextBtn').style.display = 'block';
+        }, 3000);
+      } else {
+        card.classList.add('wrong');
+        speakLine("Wrong choice! Phishing can bypass encryption entirely.");
+        setTimeout(() => {
+          card.classList.remove('wrong');
+          answered = false;
+        }, 2000);
+      }
+    }
+    
+    function next() {
+      window.location.href = 'level4_post';
+    }
+  </script>
+</body>
+</html>
+

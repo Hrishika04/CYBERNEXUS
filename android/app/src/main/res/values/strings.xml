@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">CyberNexus</string>
+    <string name="title_activity_main">CyberNexus</string>
+    <string name="package_name">com.bit.CyberNexus</string>
+    <string name="custom_url_scheme">com.bit.CyberNexus</string>
+</resources>

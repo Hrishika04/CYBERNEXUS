@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Level 4: Stage 4 — Traffic Detective</title>
+  <style>
+    body {margin:0;min-height:100vh;background:#0f1a2e;color:#fff;font-family:'Consolas',monospace;}
+    .packet-table {
+      margin:40px auto;max-width:800px;padding:20px;
+    }
+    table {
+      width:100%;border-collapse:collapse;
+      background:rgba(30,50,80,0.5);border-radius:10px;
+      overflow:hidden;
+    }
+    th {
+      background:rgba(60,90,140,0.8);padding:15px;
+      text-align:left;border-bottom:2px solid #4a7fd4;
+    }
+    td {
+      padding:12px 15px;border-bottom:1px solid rgba(100,130,180,0.3);
+    }
+    .packet-row {
+      cursor:pointer;transition:background 0.3s;
+    }
+    .packet-row:hover {
+      background:rgba(60,100,150,0.6);
+    }
+    .packet-row.selected {
+      background:rgba(0,255,136,0.3)!important;
+    }
+    .packet-row.wrong-selection {
+      background:rgba(255,50,50,0.3)!important;
+      animation:shake 0.5s;
+    }
+    @keyframes shake {
+      0%,100% {transform:translateX(0);}
+      25% {transform:translateX(-8px);}
+      75% {transform:translateX(8px);}
+    }
+    .protocol-http {color:#666bff;}
+    .protocol-https {color:#6694ff;}
+    button {
+      display:block;margin:30px auto;font-size:1.1em;padding:12px 40px;
+      background:linear-gradient(90deg,#4a9eff,#00d4ff);border:0;border-radius:12px;
+      color:#fff;cursor:pointer;
+    }
+    #checkBtn {background:linear-gradient(90deg,#ffaa00,#ff8800);}
+    #nextBtn {display:none;}
+    .voice-box {
+      max-width:700px;margin:20px auto;padding:20px;
+      background:rgba(30,50,80,0.8);border-radius:12px;
+      border:2px solid #60d4ff;text-align:center;
+    }
+    .feedback-box {
+      margin:20px auto;max-width:700px;padding:20px;
+      background:rgba(0,139,69,0.3);border:2px solid #00ff88;
+      border-radius:12px;display:none;
+    }
+  </style>
+</head>
+<body>
+  <h1 style="text-align:center;color:#66ffaa;margin-top:30px;">🔍 Stage 4: Encrypted Traffic Detective</h1>
+  <div class="voice-box">
+    <b style="color:#60d4ff;">hriya:</b> <span id="hriyaText">Click all insecure packets that leak sensitive data.</span>
+  </div>
+  <div class="packet-table">
+    <table>
+      <thead>
+        <tr>
+          <th>Packet</th>
+          <th>Protocol</th>
+          <th>Data</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="packet-row insecure" onclick="togglePacket(this)">
+          <td>#1</td>
+          <td class="protocol-http">HTTP</td>
+          <td>username=john&pw=123</td>
+        </tr>
+        <tr class="packet-row secure" onclick="togglePacket(this)">
+          <td>#2</td>
+          <td class="protocol-https">HTTPS</td>
+          <td>Encrypted...</td>
+        </tr>
+        <tr class="packet-row secure" onclick="togglePacket(this)">
+          <td>#3</td>
+          <td class="protocol-https">HTTPS</td>
+          <td>Encrypted...</td>
+        </tr>
+        <tr class="packet-row insecure" onclick="togglePacket(this)">
+          <td>#4</td>
+          <td class="protocol-http">HTTP</td>
+          <td>sessionid=xyz123</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <button id="checkBtn" onclick="checkAnswers()">Check Answers</button>
+  <div id="feedbackBox" class="feedback-box"></div>
+  <button id="nextBtn" onclick="next()">Continue to Stage 5</button>
+  
+  <script>
+    function speakLine(line) {
+      let u = new SpeechSynthesisUtterance(line);
+      u.pitch = 1.1; u.rate = 1.1;
+      window.speechSynthesis.speak(u);
+    }
+    
+    let selectedPackets = [];
+    
+    function togglePacket(row) {
+      if(row.classList.contains('selected')) {
+        row.classList.remove('selected');
+        const index = selectedPackets.indexOf(row);
+        if(index > -1) selectedPackets.splice(index,1);
+      } else {
+        row.classList.add('selected');
+        selectedPackets.push(row);
+      }
+    }
+    
+    function checkAnswers() {
+      const insecure = document.querySelectorAll('.insecure');
+      const feedback = document.getElementById('feedbackBox');
+      feedback.style.display = 'block';
+      
+      // Check if exactly the two insecure packets are selected
+      let correctCount = 0;
+      selectedPackets.forEach(packet => {
+        if(packet.classList.contains('insecure')) correctCount++;
+      });
+      
+      if(correctCount === 2 && selectedPackets.length === 2) {
+        feedback.innerHTML = '<h3 style="color:#00ff88;margin:0 0 10px 0;"> Perfect! All insecure packets identified.</h3><p>Right! These packets leak sensitive data. Even session tokens are dangerous if sent in plain text.</p>';
+        speakLine("Perfect! All insecure packets identified. Right! These packets leak sensitive data. Even session tokens are dangerous if sent in plain text.");
+        document.getElementById('nextBtn').style.display = 'block';
+        document.getElementById('checkBtn').style.display = 'none';
+      } else {
+        feedback.innerHTML = '<h3 style="color:#ff6666;margin:0 0 10px 0;"> Not quite right. Try again.</h3><p>Look for HTTP packets containing sensitive data.</p>';
+        speakLine("Not quite right. Look for HTTP packets containing sensitive data.");
+        selectedPackets.forEach(p => p.classList.remove('selected'));
+        selectedPackets = [];
+        feedback.style.display = 'none';
+      }
+    }
+    
+    function next() {
+      window.location.href = 'level4_stage5';
+    }
+  </script>
+</body>
+</html>
+

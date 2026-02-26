@@ -1,0 +1,22 @@
+{
+  "name": "CYBER NEXUS",
+  "short_name": "CyberNexus",
+  "description": "Cyber Security Awareness Game",
+  "start_url": "/",
+  "display": "fullscreen",
+  "background_color": "#0a0a1f",
+  "theme_color": "#00ff9d",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/static/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

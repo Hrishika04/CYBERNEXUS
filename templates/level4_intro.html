@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Level 4: The Sniffed Secret — Intro</title>
+  <style>
+    body {margin:0;min-height:100vh;background:#0a0e1f;color:#fff;font-family:'Segoe UI',sans-serif;}
+    .breach-alert {
+      background: linear-gradient(135deg, #ff1a1a 0%, #cc0000 100%);
+      text-align:center;padding:30px;margin:20px auto;max-width:600px;
+      border-radius:15px;box-shadow:0 0 40px rgba(255,26,26,0.6);
+      animation: pulseAlert 2s infinite;
+    }
+    @keyframes pulseAlert {
+      0%, 100% {box-shadow:0 0 30px rgba(255,26,26,0.5);}
+      50% {box-shadow:0 0 60px rgba(255,26,26,0.9);}
+    }
+    h1 {color:#ff4444;margin:10px 0;font-size:2em;}
+    .breach-alert p {font-size:1.2em;color:#fff;}
+    .investigation-scene {
+      max-width:700px;margin:40px auto;padding:30px;
+      background:rgba(30,60,90,0.4);border-radius:20px;
+      border:2px solid #4a9eff;box-shadow:0 0 25px rgba(74,158,255,0.4);
+    }
+    .voice-box {
+      background:rgba(20,40,60,0.85);border-radius:15px;padding:25px;margin:30px 0;
+      border:2px solid #60d4ff;box-shadow:0 0 15px rgba(96,212,255,0.5);
+    }
+    .voice-box b {color:#60d4ff;font-size:1.1em;}
+    button {
+      display:block;margin:30px auto;font-size:1.2em;padding:15px 50px;
+      background:linear-gradient(90deg,#4a9eff,#00d4ff);border:0;border-radius:12px;
+      color:#fff;cursor:pointer;box-shadow:0 0 20px rgba(74,158,255,0.5);
+      transition:transform 0.2s;
+    }
+    button:hover {transform:scale(1.05);}
+    .glitch-effect {
+      animation: glitch 0.3s infinite;
+    }
+    @keyframes glitch {
+      0%,100% {transform:translate(0);}
+      20% {transform:translate(-2px,2px);}
+      40% {transform:translate(-2px,-2px);}
+      60% {transform:translate(2px,2px);}
+      80% {transform:translate(2px,-2px);}
+    }
+    #nextBtn {display:none;}
+  </style>
+</head>
+<body>
+  <div class="breach-alert">
+    <h1>🚨 Incident Report</h1>
+    <p>Credentials for <strong>alex@company.com</strong> were leaked last night.</p>
+  </div>
+  <div class="investigation-scene">
+    <h2 style="color:#60d4ff;">🔍 Your Mission</h2>
+    <p>You're a cyber forensics investigator. Analyze intercepted traffic to figure out how the breach happened and prevent future attacks.</p>
+    <div class="voice-box" id="voiceBox">
+      <b id="speaker">hriya:</b> <span id="aiLine">Let's begin the investigation...</span>
+    </div>
+    <button id="nextBtn" onclick="next()">Start Investigation</button>
+  </div>
+  <script>
+    function speakLine(line, who='hriya') {
+      let u = new SpeechSynthesisUtterance(line);
+      if(who==='hriya') { u.pitch=1.15; u.rate=1.1; }
+      window.speechSynthesis.speak(u);
+    }
+    window.addEventListener('DOMContentLoaded', function() {
+      setTimeout(() => {
+        document.getElementById('aiLine').textContent = "Welcome, investigator. We have a breach on our hands. Your task is to analyze packet captures and identify how the credentials were compromised. Let's begin.";
+        speakLine("Welcome, investigator. We have a breach on our hands. Your task is to analyze packet captures and identify how the credentials were compromised. Let's begin.", 'hriya');
+        setTimeout(() => {
+          document.getElementById('nextBtn').style.display = 'block';
+        }, 8000);
+      }, 500);
+    });
+    function next() {
+      window.location.href = 'level4_stage1';
+    }
+  </script>
+</body>
+</html>

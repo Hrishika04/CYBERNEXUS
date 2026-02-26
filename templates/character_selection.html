@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Choose Your Cyber Guardian</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0a0a2a 0%, #1a1a4a 100%);
+            color: #e0e0ff;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .cyber-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(0, 150, 255, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 150, 255, 0.08) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(20px, 20px); }
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            background: rgba(20, 25, 45, 0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.3);
+            border: 2px solid rgba(0, 255, 255, 0.4);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            text-align: center;
+            color: #00ffff;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(0, 255, 255, 0.7);
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #b3e5fc;
+            margin-bottom: 40px;
+        }
+
+        .name-input-section {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: rgba(0, 255, 255, 0.1);
+            border-radius: 15px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .name-input-section h3 {
+            color: #00ffff;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .name-input {
+            background: rgba(30, 35, 60, 0.8);
+            border: 2px solid #00ffff;
+            border-radius: 25px;
+            padding: 15px 25px;
+            color: #e0e0ff;
+            font-size: 1.2rem;
+            width: 300px;
+            max-width: 100%;
+            text-align: center;
+            margin: 10px 0;
+        }
+
+        .name-input:focus {
+            outline: none;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .characters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .character-card {
+            background: rgba(30, 35, 60, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .character-card:hover {
+            transform: translateY(-10px);
+            border-color: #00ffff;
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+        }
+
+        .character-card.selected {
+            border-color: #ff00ff;
+            box-shadow: 0 10px 30px rgba(255, 0, 255, 0.4);
+            background: rgba(40, 35, 70, 0.8);
+        }
+
+        .character-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            box-shadow: 0 0 25px rgba(0, 255, 255, 0.5);
+        }
+
+        .avatar-1 { background: linear-gradient(45deg, #00ffff, #0077ff); }
+        .avatar-2 { background: linear-gradient(45deg, #ff00ff, #ff0077); }
+        .avatar-3 { background: linear-gradient(45deg, #00ff88, #00cc66); }
+        .avatar-4 { background: linear-gradient(45deg, #ffaa00, #ff5500); }
+
+        .character-name {
+            color: #00ffff;
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .character-role {
+            color: #ff00ff;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .character-description {
+            color: #b3e5fc;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .btn {
+            display: inline-block;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            color: #000;
+            padding: 18px 50px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1.3rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(0, 255, 255, 0.4);
+            border: none;
+            cursor: pointer;
+            margin: 30px 0 10px;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(255, 0, 255, 0.5);
+        }
+
+        .btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            text-align: center;
+            margin: 10px 0;
+            font-size: 1rem;
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 25px 15px;
+                margin: 15px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .characters-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .name-input {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="cyber-bg"></div>
+    
+    <div class="container">
+        <h1>Choose Your Cyber Guardian</h1>
+        <div class="subtitle">Select your digital identity and begin your cybersecurity journey</div>
+        
+        <form method="POST" id="characterForm">
+            <div class="name-input-section">
+                <h3>Enter Your Agent Name</h3>
+                <input type="text" name="player_name" class="name-input" placeholder="Enter your name..." required maxlength="20" id="playerName">
+                <div class="error-message" id="nameError">Please enter your name to continue</div>
+            </div>
+
+            <h3 style="text-align: center; color: #00ffff; margin: 30px 0 20px;">Select Your Character</h3>
+            
+            <div class="characters-grid">
+                <div class="character-card" data-character="cyber_sentinel">
+                    <div class="character-avatar avatar-1">🥷🏻</div>
+                    <div class="character-name">Cyber Sentinel</div>
+                    <div class="character-role">Firewall Specialist</div>
+                    <div class="character-description">
+                        Expert in network defense and intrusion prevention. 
+                        Masters firewall configurations and threat detection systems.
+                    </div>
+                </div>
+
+                <div class="character-card" data-character="data_warden">
+                    <div class="character-avatar avatar-2">🕵🏼‍♀️</div>
+                    <div class="character-name">Data Warden</div>
+                    <div class="character-role">Encryption Expert</div>
+                    <div class="character-description">
+                        Specialist in data protection and cryptography. 
+                        Excels at securing sensitive information and communications.
+                    </div>
+                </div>
+
+                <div class="character-card" data-character="phish_buster">
+                    <div class="character-avatar avatar-3">🦸🏼‍♀️</div>
+                    <div class="character-name">Phish Buster</div>
+                    <div class="character-role">Social Engineering Analyst</div>
+                    <div class="character-description">
+                        Master of detecting phishing attempts and social engineering. 
+                        Protects against human-factor security breaches.
+                    </div>
+                </div>
+
+                <div class="character-card" data-character="code_guardian">
+                    <div class="character-avatar avatar-4">🦹🏻‍♂️</div>
+                    <div class="character-name">Code Guardian</div>
+                    <div class="character-role">Malware Analyst</div>
+                    <div class="character-description">
+                        Expert in malicious code analysis and prevention. 
+                        Specializes in antivirus systems and threat mitigation.
+                    </div>
+                </div>
+            </div>
+
+            <input type="hidden" name="selected_character" id="selectedCharacter">
+            
+            <div style="text-align: center;">
+                <button type="submit" class="btn" id="submitBtn">CONFIRM SELECTION</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const characterCards = document.querySelectorAll('.character-card');
+            const selectedCharacterInput = document.getElementById('selectedCharacter');
+            const submitBtn = document.getElementById('submitBtn');
+            const playerNameInput = document.getElementById('playerName');
+            const nameError = document.getElementById('nameError');
+            const characterForm = document.getElementById('characterForm');
+
+            let selectedCharacter = null;
+
+            // Character selection
+            characterCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // Remove selected class from all cards
+                    characterCards.forEach(c => c.classList.remove('selected'));
+                    
+                    // Add selected class to clicked card
+                    this.classList.add('selected');
+                    
+                    // Store selected character
+                    selectedCharacter = this.dataset.character;
+                    selectedCharacterInput.value = selectedCharacter;
+                    
+                    // Enable submit button if name is also provided
+                    checkFormCompletion();
+                });
+            });
+
+            // Name input validation
+            playerNameInput.addEventListener('input', function() {
+                if (this.value.trim().length > 0) {
+                    nameError.style.display = 'none';
+                    this.style.borderColor = '#00ffff';
+                } else {
+                    this.style.borderColor = '#ff6b6b';
+                }
+                checkFormCompletion();
+            });
+
+            function checkFormCompletion() {
+                const nameValid = playerNameInput.value.trim().length > 0;
+                const characterValid = selectedCharacter !== null;
+                
+                if (nameValid && characterValid) {
+                    submitBtn.disabled = false;
+                } else {
+                    submitBtn.disabled = true;
+                }
+            }
+
+            // Form submission
+            characterForm.addEventListener('submit', function(e) {
+                   e.preventDefault();
+  
+                    const playerName = playerNameInput.value.trim();
+                    const character = selectedCharacter;
+
+                    if (!playerName) {
+                      nameError.style.display = 'block';
+        playerNameInput.focus();
+                    return;
+                }
+
+                if (!character) {
+                    alert('Please select a character!');
+                    return;
+                }
+
+                // SEND TO FLASK via POST
+                fetch('/character_selection', {
+                    method: 'POST',
+                            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `player_name=${encodeURIComponent(playerName)}&selected_character=${encodeURIComponent(character)}`
+            })
+            .then(response => {
+                if (response.ok) {
+                    window.location.href = '/level_selection';  // Flask redirects
+                } else {
+                    alert('Error saving character. Please try again.');
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Connection error.');
+            });
+        });
+
+            // Initialize form state
+            checkFormCompletion();
+        });
+    </script>
+</body>
+</html>

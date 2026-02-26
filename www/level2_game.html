@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Firewall Defender</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+</div>
+    <button onclick="window.location.href='level2_post'">post Quiz</button>
+  </div>
+  <!-- Howler (audio) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+
+  <style>
+    :root{ --neon:#00f0ff; --accent:#cf7cff; --danger:#a64dff; --bg:#000; }
+    html,body{height:100%;margin:0;background:#000;color:#c8f8ff;font-family:Inter,Segoe UI,system-ui,monospace}
+    .center{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:14px}
+    h1{margin:0;font-size:32px;text-shadow:0 0 12px rgba(0,255,255,0.12)}
+    #gameCard{width:860px;max-width:95%;background:linear-gradient(180deg, rgba(0,0,0,0.65), rgba(0,0,0,0.8));border-radius:12px;padding:14px;box-shadow:0 12px 40px rgba(0,255,255,0.03);border:1px solid rgba(0,255,255,0.06)}
+    #hud{display:flex;justify-content:space-between;align-items:center;color:#9be6ff;margin-bottom:8px}
+    #score{font-weight:700;font-size:18px}
+    #gameCanvas{width:100%;height:420px;background:linear-gradient(180deg,#02030a 0%, #000 100%);border-radius:8px;display:block;box-shadow:inset 0 0 40px rgba(0,255,255,0.03);border:2px solid rgba(0,255,255,0.04)}
+    #instructions{margin-top:10px;color:#aeeff0}
+    .controls{display:flex;gap:8px;justify-content:center;margin-top:10px}
+    button.btn{background:linear-gradient(90deg,var(--neon),var(--accent));border:none;padding:10px 16px;border-radius:8px;color:#002;font-weight:800;cursor:pointer}
+    button.btn.secondary{background:transparent;border:1px solid rgba(0,255,255,0.12);color:#9be6ff;font-weight:600}
+    .packetLabel{font-family:monospace;font-size:14px}
+    /* small highlight when correct/wrong */
+    .flash-correct{animation:flashCorrect 350ms ease}
+    .flash-wrong{animation:flashWrong 350ms ease}
+    @keyframes flashCorrect{0%{box-shadow:0 0 0 rgba(0,255,136,0)}50%{box-shadow:0 0 18px rgba(55, 0, 255, 0.25)}100%{box-shadow:0 0 0 rgba(0,255,136,0)}}
+    @keyframes flashWrong{0%{box-shadow:0 0 0 rgba(255,77,109,0)}50%{box-shadow:0 0 18px rgba(77, 89, 255, 0.25)}100%{box-shadow:0 0 0 rgba(255,77,109,0)}}
+  </style>
+</head>
+<body>
+  <div class="center">
+    <h1>🛡️ Firewall Defender</h1>
+
+    <div id="gameCard">
+      <div id="hud">
+        <div id="score">Score: 0</div>
+        <div id="status">Status: <span id="gameState">Ready</span></div>
+      </div>
+
+      <canvas id="gameCanvas" width="800" height="420"></canvas>
+
+      <div id="instructions">Press <strong>A</strong> to <span style="color:#7cffa3">ALLOW</span> — Press <strong>B</strong> to <span style="color:#ff6b90">BLOCK</span>.</div>
+
+      <div class="controls">
+        <button id="btnStart" class="btn">Start</button>
+        <button id="btnPause" class="btn secondary">Pause</button>
+        <button id="btnReset" class="btn secondary">Reset</button>
+      </div>
+    </div>
+
+    <div style="width:860px;max-width:95%;color:#9be6ff;font-size:13px;text-align:center;margin-top:8px">
+      Identify incoming packets by scanning the sender / attachment. Correct +10, Wrong −5. If score drops below −20 you lose.
+    </div>
+  </div>
+
+<script>
+
+
+(() => {
+  // Replace the following with Flask url_for calls in templates:
+  
+  const allowSoundSrc = "{{ url_for('static', filename='sounds/allow.mp3') }}";
+  const blockSoundSrc = "{{ url_for('static', filename='sounds/block.mp3') }}";
+  const bgSoundSrc    = "{{ url_for('static', filename='sounds/bg.mp3') }}";
+
+  // Audio (Howler) - safe fallback if file not present will silently fail
+  let allowSfx, blockSfx, bgLoop;
+  try {
+    allowSfx = new Howl({ src: [allowSoundSrc], volume: 0.6 });
+    blockSfx = new Howl({ src: [blockSoundSrc], volume: 0.6 });
+    bgLoop   = new Howl({ src: [bgSoundSrc], loop: true, volume: 0.25 });
+  } catch (e) {
+    console.warn('Howler init failed or audio missing', e);
+  }
+
+  // Canvas & context
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // Game variables
+  // Game variables
+let packets = [];            // queue of falling packets
+let spawnInterval = 2800;    // increased from 2200ms (much slower spawn)
+let speedBase = 0.5;         // decreased from 0.8px (much slower falling)
+let spawnTimer = null;
+let running = false;
+let paused = false;
+let score = 0;
+let dropTimer = null;
+const loseThreshold = -20;
+const maxPackets = 15;       // Maximum number of emails allowed
+const minVerticalGap = 70;   // Minimum vertical gap between emails   // Maximum number of emails allowed
+
+  const scoreEl = document.getElementById('score');
+  const stateEl = document.getElementById('gameState');
+  const btnStart = document.getElementById('btnStart');
+  const btnPause = document.getElementById('btnPause');
+  const btnReset = document.getElementById('btnReset');
+
+  // sample data tags (some tricky)
+  const samples = [
+    { text: "From: secure.google.com", safe: true },
+    { text: "From: paypa1-secure.net", safe: false },
+    { text: "Attachment: invoice.zip", safe: false },
+    { text: "From: hr@company.com", safe: true },
+   
+    // a little trickier ones
+    { text: "From: security@apple.com", safe: true },
+    { text: "From: apple-support@verify-apple.com", safe: false },
+    { text: "Payment: paypal@payments.com", safe: true },
+    { text: "Notice: paypa1@billing-verify.com", safe: false },
+    { text: "From: microsoft.com", safe: true },
+    { text: "From: microsoft-support.com", safe: false },
+    { text: "From: amazon.com", safe: true },
+    { text: "From: amazon-security.net", safe: false },
+    { text: "From: netflix.com", safe: true },
+    { text: "From: netflix-billing.org", safe: false },
+    { text: "From: bankofamerica.com", safe: true },
+    { text: "From: bank-security-alert.com", safe: false }
+  ];
+
+  // Draw enhanced cyber background
+  function drawBackground() {
+    // Dark gradient background
+    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    gradient.addColorStop(0, '#020a18');
+    gradient.addColorStop(1, '#000510');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    // Cyber grid pattern
+    ctx.strokeStyle = 'rgba(0,255,255,0.08)';
+    ctx.lineWidth = 1;
+    const gridSize = 40;
+    
+    // Vertical lines
+    for (let x = 0; x < canvas.width; x += gridSize) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, canvas.height);
+      ctx.stroke();
+    }
+    
+    // Horizontal lines
+    for (let y = 0; y < canvas.height; y += gridSize) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvas.width, y);
+      ctx.stroke();
+    }
+
+    // Glowing nodes at grid intersections
+    for (let x = gridSize; x < canvas.width; x += gridSize * 2) {
+      for (let y = gridSize; y < canvas.height; y += gridSize * 2) {
+        const radius = Math.random() * 1.5;
+        const gradient = ctx.createRadialGradient(x, y, 0, x, y, radius * 3);
+        gradient.addColorStop(0, 'rgba(0,255,255,0.3)');
+        gradient.addColorStop(1, 'rgba(0,255,255,0)');
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(x, y, radius * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Data stream effects
+    ctx.strokeStyle = 'rgba(0,255,255,0.05)';
+    for (let i = 0; i < 5; i++) {
+      const x = (canvas.width / 6) * (i + 1);
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.bezierCurveTo(
+        x + 20, canvas.height * 0.3,
+        x - 20, canvas.height * 0.6,
+        x, canvas.height
+      );
+      ctx.stroke();
+    }
+
+    // Main play area border with glow
+    ctx.strokeStyle = 'rgba(0,255,255,0.15)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(15, 15, canvas.width - 30, canvas.height - 30);
+    
+    // Inner glow
+    ctx.strokeStyle = 'rgba(0,255,255,0.05)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+    ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+
+    // Firewall protected zone (bottom area)
+    const zoneGradient = ctx.createLinearGradient(0, canvas.height - 100, 0, canvas.height);
+    zoneGradient.addColorStop(0, 'rgba(0,255,255,0.1)');
+    zoneGradient.addColorStop(1, 'rgba(0,255,255,0.02)');
+    ctx.fillStyle = zoneGradient;
+    ctx.fillRect(canvas.width/2 - 200, canvas.height - 100, 400, 80);
+    
+    // Zone border
+    ctx.strokeStyle = 'rgba(0,255,255,0.2)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(canvas.width/2 - 200, canvas.height - 100, 400, 80);
+    
+    // Zone text
+    ctx.fillStyle = '#9be6ff';
+    ctx.font = 'bold 16px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('🛡️ FIREWALL PROTECTED ZONE 🛡️', canvas.width/2, canvas.height - 65);
+
+    // Packet counter with cyber styling
+    ctx.fillStyle = 'rgba(0,255,255,0.15)';
+    ctx.fillRect(canvas.width - 160, 20, 140, 35);
+    ctx.strokeStyle = 'rgba(0,255,255,0.3)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(canvas.width - 160, 20, 140, 35);
+    ctx.fillStyle = '#9be6ff';
+    ctx.font = 'bold 12px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(`PACKETS: ${packets.length}/${maxPackets}`, canvas.width - 150, 42);
+
+    // Title text
+    ctx.fillStyle = 'rgba(0,255,255,0.8)';
+    ctx.font = 'bold 14px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('INCOMING NETWORK TRAFFIC', canvas.width/2, 35);
+  }
+
+  // Packet drawing - ALL SAME COLOR with cyber styling
+  function drawPacket(pkt) {
+    // All packets are the same color - user must read content
+    const gradient = ctx.createLinearGradient(canvas.width/2 - 120, pkt.y, canvas.width/2 + 120, pkt.y + 44);
+    gradient.addColorStop(0, '#0066cc');
+    gradient.addColorStop(0.5, '#0099ff');
+    gradient.addColorStop(1, '#0066cc');
+    
+    const x = canvas.width/2 - 120;
+    const w = 240;
+    const h = 44;
+    
+    // Main packet body
+    ctx.fillStyle = gradient;
+    roundRect(ctx, x, pkt.y, w, h, 8, true, false);
+    
+    // Border with subtle glow
+    ctx.strokeStyle = 'rgba(0,255,255,0.3)';
+    ctx.lineWidth = 2;
+    roundRect(ctx, x, pkt.y, w, h, 8, false, true);
+    
+    // Label text
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 13px monospace';
+    ctx.textAlign = 'left';
+    ctx.fillText(pkt.text, x + 15, pkt.y + 28);
+    
+    // Small indicator dot based on safety (very subtle)
+    ctx.fillStyle = pkt.safe ? 'rgba(0,255,136,0.3)' : 'rgba(255,107,144,0.3)';
+    ctx.beginPath();
+    ctx.arc(x + 8, pkt.y + 22, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // helper rounded rect
+  function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+    if (typeof r === 'undefined') r = 5;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+    if (fill) ctx.fill();
+    if (stroke) ctx.stroke();
+  }
+
+  // spawn packet - limited to maxPackets
+  // spawn packet - limited to maxPackets with overlap prevention
+function spawn() {
+  // Don't spawn if we've reached the maximum
+  if (packets.length >= maxPackets) {
+    return;
+  }
+  
+  // Always allow spawning if no packets or enough space
+  const canSpawn = packets.length === 0 || 
+                   packets[packets.length - 1].y > minVerticalGap;
+  
+  if (canSpawn) {
+    // choose sample randomly
+    const index = Math.floor(Math.random() * samples.length);
+    const sample = samples[index];
+    
+    // clone with starting y - much slower speed
+    packets.push({ 
+      text: sample.text, 
+      safe: sample.safe, 
+      y: -80, // Start higher to allow more spacing
+      speed: speedBase + Math.random() * 0.2  // greatly reduced random variation
+    });
+  }
+}
+
+  // update loop
+function step() {
+  if (!running || paused) return;
+  drawBackground();
+
+  // update and draw packets
+  for (let i = 0; i < packets.length; i++) {
+    packets[i].y += packets[i].speed;
+    drawPacket(packets[i]);
+  }
+
+  // Maintain minimum gap between packets
+  for (let i = 1; i < packets.length; i++) {
+    const prevPacket = packets[i - 1];
+    const currentPacket = packets[i];
+    
+    // If packets are too close, slow down the following one
+    const verticalDistance = currentPacket.y - prevPacket.y;
+    if (verticalDistance < minVerticalGap) {
+      currentPacket.speed = Math.min(currentPacket.speed, prevPacket.speed * 0.8);
+    }
+  }
+
+  // remove packets that hit core (y > threshold)
+  for (let i = packets.length - 1; i >= 0; i--) {
+    if (packets[i].y > canvas.height - 110) {
+      // if a bad packet reached core => penalty
+      if (!packets[i].safe) {
+        score -= 8;
+        flash('wrong');
+      } else {
+        score -= 3; // allowed good packet should not reach core either
+        flash('wrong');
+      }
+      packets.splice(i,1);
+      updateScore();
+    }
+  }
+
+  // Check if all packets are processed and game should end
+  if (packets.length === 0 && running) {
+    checkGameCompletion();
+  }
+
+  requestAnimationFrame(step);
+}
+
+  // Check if game should end (all packets processed)
+  function checkGameCompletion() {
+    // If no more packets will spawn (we've reached max) and all are processed
+    if (running) {
+      gameOver(true);
+    }
+  }
+
+  // keyboard handling: act on the top-most (oldest) packet
+  function handleKey(e) {
+    if (!running || paused) return;
+    if (packets.length === 0) return;
+    const key = e.key.toLowerCase();
+    // work on the oldest packet (packets[0])
+    const current = packets[0];
+    if (key === 'a') { // allow
+      if (current.safe) { score += 10; play(allowSfx); flash('correct'); }
+      else { score -= 5; play(blockSfx); flash('wrong'); }
+      packets.shift();
+      updateScore();
+    } else if (key === 'b') { // block
+      if (!current.safe) { score += 10; play(blockSfx); flash('correct'); }
+      else { score -= 5; play(allowSfx); flash('wrong'); }
+      packets.shift();
+      updateScore();
+    }
+  }
+
+  function play(s) { try{ s && s.play(); } catch(e){} }
+
+  // small flash on card area
+  function flash(kind) {
+    const el = document.getElementById('gameCard') || document.body;
+    if (kind === 'correct') {
+      el.classList.add('flash-correct');
+      setTimeout(()=>el.classList.remove('flash-correct'), 350);
+    } else {
+      el.classList.add('flash-wrong');
+      setTimeout(()=>el.classList.remove('flash-wrong'), 350);
+    }
+  }
+
+  function updateScore() {
+    scoreEl.innerText = `Score: ${score}`;
+    if (score <= loseThreshold) {
+      gameOver(false);
+    }
+  }
+function startGame() {
+  if(!running) {
+    running = true;
+    paused = false;
+    stateEl.innerText = 'Running';
+    // attempt to play bg only after user gesture
+    try { bgLoop && bgLoop.play(); } catch (e) {}
+    // spawn initial packets - spawn multiple at start
+    spawn(); 
+    spawnTimer = setInterval(spawn, spawnInterval);
+    requestAnimationFrame(step);
+  } else {
+    // resume if paused
+    paused = false; stateEl.innerText = 'Running';
+  }
+}
+
+  function pauseGame() {
+    if(!running) return;
+    paused = !paused;
+    stateEl.innerText = paused ? 'Paused' : 'Running';
+    btnPause.innerText = paused ? 'Resume' : 'Pause';
+  }
+
+  function resetGame() {
+    running = false;
+    paused = false;
+    packets = [];
+    score = 0; updateScore();
+    stateEl.innerText = 'Ready';
+    clearInterval(spawnTimer);
+    try { bgLoop && bgLoop.stop(); } catch(e){}
+    drawBackground();
+  }
+
+  function gameOver(win=true) {
+    // Save game score to backend
+    fetch('/update_game_score', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        level: 2,
+        score: score,
+        completed: true
+      })
+    }).catch(err => console.error('Error saving score:', err));
+  running = false;
+  paused = false;
+  clearInterval(spawnTimer);
+  stateEl.innerText = win ? 'Victory' : 'Compromised';
+  try { bgLoop && bgLoop.stop(); } catch(e){}
+  
+  // Redirect to level 2 post-quiz
+  setTimeout(() => {
+    window.location.href = "level2_post"; // Change to your actual quiz URL
+  }, 1500);
+}
+
+  // init sizes and draw initial
+  function init() {
+    // responsive canvas size
+    function fit() {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      drawBackground();
+    }
+    window.addEventListener('resize', fit);
+    fit();
+
+    // input and buttons
+    document.addEventListener('keydown', handleKey);
+    btnStart.addEventListener('click', startGame);
+    btnPause.addEventListener('click', pauseGame);
+    btnReset.addEventListener('click', resetGame);
+   
+            
+
+    // Reduced speed increase over tim
+       setInterval(() => { 
+      if (running && !paused) { 
+        speedBase += 0.01; // reduced from 0.02
+        spawnInterval = Math.max(1000, spawnInterval - 10); // reduced from 20
+      } 
+    }, 8000);
+
+    // initial draw
+    drawBackground();
+  }
+
+  init();
+
+})();
+</script>
+</body>
+</html>

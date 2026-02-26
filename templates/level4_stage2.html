@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Level 4: Stage 2 — Attacker's View</title>
+  <style>
+    body {margin:0;min-height:100vh;background:#1a0a0a;color:#fff;font-family:'Consolas',monospace;}
+    .hacker-console {
+      background:rgba(0,0,0,0.9);border:3px solid #ff3333;
+      border-radius:15px;padding:30px;margin:30px auto;max-width:700px;
+      box-shadow:0 0 50px rgba(255,0,0,0.5);
+    }
+    .console-header {
+      color:#ff3333;font-size:1.3em;margin-bottom:20px;
+      border-bottom:2px solid #ff3333;padding-bottom:10px;
+    }
+    .sniffer-log {
+      background:rgba(20,20,20,0.8);border:1px solid #444;
+      padding:15px;border-radius:8px;font-size:0.95em;
+      max-height:200px;overflow-y:auto;
+    }
+    .sniffer-entry {
+      color:#ff6666;margin:8px 0;font-family:'Courier New',monospace;
+    }
+    .sniffer-entry.fade {
+      opacity:0.3;
+    }
+    .defense-options {
+      display:flex;flex-direction:column;gap:15px;margin:40px auto;max-width:600px;
+    }
+    .defense-btn {
+      background:rgba(50,50,80,0.6);border:2px solid #6a7fff;
+      border-radius:12px;padding:20px;cursor:pointer;transition:all 0.3s;
+      text-align:left;
+    }
+    .defense-btn:hover {
+      background:rgba(70,70,120,0.8);border-color:#8a9fff;
+      transform:translateX(10px);box-shadow:0 0 20px rgba(138,159,255,0.4);
+    }
+    .defense-btn.correct {
+      border-color:#00ff88;background:rgba(0,139,69,0.4);
+      animation:pulse 0.8s;
+    }
+    .defense-btn.wrong {
+      border-color:#ff3333;background:rgba(139,0,0,0.4);
+      animation:shake 0.5s;
+    }
+    @keyframes pulse {
+      0%,100% {box-shadow:0 0 0 rgba(0,255,136,0.5);}
+      50% {box-shadow:0 0 30px rgba(0,255,136,0.8);}
+    }
+    @keyframes shake {
+      0%,100% {transform:translateX(0);}
+      25% {transform:translateX(-10px);}
+      75% {transform:translateX(10px);}
+    }
+    .voice-box {
+      max-width:600px;margin:20px auto;padding:20px;
+      background:rgba(30,20,20,0.8);border-radius:12px;
+      border:2px solid #ff6666;text-align:center;
+    }
+    button {
+      display:block;margin:30px auto;font-size:1.1em;padding:12px 40px;
+      background:linear-gradient(90deg,#4a9eff,#00d4ff);border:0;border-radius:12px;
+      color:#fff;cursor:pointer;
+    }
+    #nextBtn {display:none;}
+  </style>
+</head>
+<body>
+  <h1 style="text-align:center;color:#ff6666;margin-top:30px;">😈 Stage 2: Attacker's Perspective</h1>
+  <div class="voice-box">
+    <b style="color:#ff6666;">Vex:</b> <span>Thanks! I don't even need to hack, I just watch the traffic.</span>
+  </div>
+  <div class="hacker-console">
+    <div class="console-header">🖥️ HACKER CONSOLE</div>
+    <div class="sniffer-log" id="snifferLog">
+      <div class="sniffer-entry">[SNIFFER ACTIVE] Intercepting traffic...</div>
+      <div class="sniffer-entry">Username: alex</div>
+      <div class="sniffer-entry">Password: 1234</div>
+      <div class="sniffer-entry">Session: live</div>
+    </div>
+  </div>
+  <div class="voice-box" style="margin-top:30px;border-color:#60d4ff;">
+    <b style="color:#60d4ff;">hriya:</b> <span>Quick! Cut off the attacker by enabling the correct defense.</span>
+  </div>
+  <div class="defense-options">
+    <div class="defense-btn" onclick="chooseDefense(this,'wrong')">
+      🔓 <strong>Continue with HTTP</strong><br>
+      <span style="font-size:0.9em;color:#aaa;">Keep using unencrypted connection</span>
+    </div>
+    <div class="defense-btn" onclick="chooseDefense(this,'wrong')">
+      📧 <strong>Email passwords instead</strong><br>
+      <span style="font-size:0.9em;color:#aaa;">Send credentials via email</span>
+    </div>
+    <div class="defense-btn" onclick="chooseDefense(this,'correct')">
+      🔒 <strong>Activate HTTPS (TLS)</strong><br>
+      <span style="font-size:0.9em;color:#aaa;">Encrypt all traffic</span>
+    </div>
+  </div>
+  <button id="nextBtn" onclick="next()">Continue to Stage 3</button>
+  
+  <script>
+    function speakLine(line, who='hriya') {
+      let u = new SpeechSynthesisUtterance(line);
+      if(who === 'vex') {
+        u.pitch = 0.5; u.rate = 0.95;
+      } else {
+        u.pitch = 1.1; u.rate = 1.1;
+      }
+      window.speechSynthesis.speak(u);
+    }
+    
+    setTimeout(() => {
+      speakLine("Thanks! I don't even need to hack, I just watch the traffic.", 'vex');
+    }, 500);
+    
+    setTimeout(() => {
+      speakLine("Quick! Cut off the attacker by enabling the correct defense.", 'hriya');
+    }, 3000);
+    
+    let answered = false;
+    function chooseDefense(btn, type) {
+      if(answered) return;
+      answered = true;
+      const snifferLog = document.getElementById('snifferLog');
+      
+      if(type === 'correct') {
+        btn.classList.add('correct');
+        setTimeout(() => {
+          snifferLog.innerHTML = '<div class="sniffer-entry fade">[SNIFFER ACTIVE] Intercepting traffic...</div><div class="sniffer-entry fade">Username: ---</div><div class="sniffer-entry fade">Password: ---</div><div class="sniffer-entry">❌ ENCRYPTED — UNABLE TO READ</div>';
+          speakLine("Excellent! TLS encryption makes sniffed traffic unreadable. The attacker's console goes blank.");
+        }, 500);
+        setTimeout(() => {
+          document.getElementById('nextBtn').style.display = 'block';
+        }, 3500);
+      } else {
+        btn.classList.add('wrong');
+        speakLine("Wrong choice! The hacker steals more data.");
+        setTimeout(() => {
+          btn.classList.remove('wrong');
+          answered = false;
+        }, 1500);
+      }
+    }
+    function next() {
+      window.location.href = 'level4_stage3';
+    }
+  </script>
+</body>
+</html>
+
